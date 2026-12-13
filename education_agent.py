@@ -42,25 +42,48 @@ def state_load():
 def state_save(s):
     STATE.write_text(json.dumps(s,ensure_ascii=False,indent=2),encoding="utf-8")
 def get_images():
-    queries=["Pakistan school classroom education","Pakistan rural school classroom building","Pakistan classroom desks school","Pakistan vocational training students","Pakistan teacher classroom lesson"]
-    found=[]; seen=set(); headers={"User-Agent":"PakistanEducationEditorialBot/1.0"}
-    for q in queries:
+    """Return real, directly embeddable, freely licensed Pakistan education photographs."""
+    categories = [
+        "Category:School children of Pakistan",
+        "Category:Schools in Pakistan",
+        "Category:Education in Pakistan",
+    ]
+    relevant = re.compile(r"(classroom|school|student|children|girls|teacher|education|computer lab|studying|training|library)", re.I)
+    reject = re.compile(r"(logo|coat of arms|map|chart|graph|\.pdf$|construction|faculty block|duchess|duke|royal tour|gift)", re.I)
+    found, seen = [], set()
+    headers = {"User-Agent": "PakistanEducationEditorial/2.0 (Blogger editorial publisher)"}
+    for category in categories:
+        params = {"action":"query","format":"json","generator":"categorymembers",
+                  "gcmtitle":category,"gcmtype":"file","gcmlimit":50,
+                  "prop":"imageinfo","iiprop":"url|mime|size|extmetadata","iiurlwidth":1400}
         try:
-            p={"action":"query","format":"json","generator":"search","gsrnamespace":6,"gsrsearch":q,"gsrlimit":8,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1400}
-            pages=requests.get(API,params=p,headers=headers,timeout=25).json().get("query",{}).get("pages",{}).values()
+            pages = requests.get(API, params=params, headers=headers, timeout=30).json().get("query",{}).get("pages",{}).values()
             for page in pages:
-                ii=(page.get("imageinfo") or [{}])[0]; m=ii.get("extmetadata",{})
-                lic=(m.get("LicenseShortName",{}).get("value") or "")
-                if not any(x in lic.lower() for x in ("cc by","cc0","public domain")): continue
-                url=ii.get("thumburl") or ii.get("url")
-                if not url or url in seen: continue
-                seen.add(url); title=page.get("title","").replace("File:","")
-                artist=re.sub("<[^>]+>","",m.get("Artist",{}).get("value","Wikimedia Commons contributor"))
-                pageurl="https://commons.wikimedia.org/wiki/"+requests.utils.quote(page.get("title","").replace(" ","_"))
-                found.append({"url":url,"title":title,"artist":html.unescape(artist),"license":lic,"page":pageurl})
-                if len(found)==5: return found
-        except Exception as e: print("Commons search warning:",e)
-    return found
+                title = page.get("title","").replace("File:","")
+                if title in seen or not relevant.search(title) or reject.search(title):
+                    continue
+                ii = (page.get("imageinfo") or [{}])[0]
+                if ii.get("mime") not in ("image/jpeg","image/png","image/webp") or int(ii.get("width",0) or 0) < 900:
+                    continue
+                meta = ii.get("extmetadata",{})
+                lic = re.sub("<[^>]+>","",meta.get("LicenseShortName",{}).get("value",""))
+                if not re.search(r"(CC BY|CC0|Public domain)",lic,re.I):
+                    continue
+                url = ii.get("thumburl") or ii.get("url")
+                if not url or url in seen:
+                    continue
+                artist = html.unescape(re.sub("<[^>]+>","",meta.get("Artist",{}).get("value","Wikimedia Commons contributor")))
+                pageurl = "https://commons.wikimedia.org/wiki/" + requests.utils.quote(page.get("title","").replace(" ","_"))
+                found.append({"url":url,"title":title,"artist":artist,"license":lic,"page":pageurl})
+                seen.add(url)
+                if len(found) == 5:
+                    return found
+        except Exception as e:
+            print("Commons category warning:",category,e)
+    if len(found) < 4:
+        raise RuntimeError(f"Only {len(found)} relevant, directly embeddable, freely licensed Pakistan education images found; refusing publication.")
+    return found[:5]
+
 def prompt(topic,images):
     imglist="\n".join("- "+x["title"]+" | "+x["page"] for x in images)
     src="\n".join("- "+n+": "+u for n,u in SOURCES)
