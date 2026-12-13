@@ -992,7 +992,10 @@ def cmd_eb_article(args):
         raise RuntimeError("The AI response was not a JSON object.")
     title = _txt(data.get("title"))
     body = clean_body(data.get("body_html", ""))
-    description = _txt(data.get("meta_description"))[:160]
+    description = _txt(data.get("meta_description"))
+    if len(description) < 80 or len(description) > 160:
+        description = ("A practical look at payer-order challenges, coordination of benefits, Medicare "
+                       "Secondary Payer rules, and clearer billing workflows for medical practices.")
     if not title or len(body) < 1200:
         raise RuntimeError("The generated article is incomplete; nothing was published. Try again later.")
     if "e-and-b-the-payer-order-engine.vercel.app" not in body:
