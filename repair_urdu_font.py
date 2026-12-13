@@ -22,6 +22,14 @@ FONT_CSS = """<style>
 .edu-article[dir="rtl"] figcaption {
   font-family: 'Jameel Noori Nastaleeq' !important;
 }
+h1.post-title, h2.post-title, h3.post-title,
+.post-title, .post-title a, .entry-title, .entry-title a,
+h1.entry-title, h2.entry-title, h3.entry-title,
+.blog-post-title, .blog-post-title a {
+  font-family: 'Jameel Noori Nastaleeq' !important;
+  font-weight: 700 !important;
+  line-height: 2 !important;
+}
 </style>"""
 
 def main():
