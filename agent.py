@@ -960,6 +960,7 @@ def cmd_run(args):
         report.append(f"FEED {name}: {status}")
 
     idx = used_index(state)
+    generated_by_category = {category: 0 for category in categories}
     print(f"Picked {len(stories)} NEW stories (already-written ones are skipped).")
     if not stories:
         report.append("")
@@ -1018,10 +1019,12 @@ def cmd_run(args):
                     art2 = write_article(story, items, kw, extra)
                     res2 = evaluate(art2, links, state)
                     if res2["en"]["score"] + res2["ur"]["score"] > res["en"]["score"] + res["ur"]["score"]:
-                        art, res = art2, res2
-                        approved, issues = fact_check_article(art, story)
-                        if not approved:
-                            raise ValueError("SEO rewrite failed fact-check: " + "; ".join(issues))
+                        approved2, issues2 = fact_check_article(art2, story)
+                        if approved2:
+                            art, res = art2, res2
+                        else:
+                            print("  ! SEO rewrite failed fact-check; retaining the previously approved draft: "
+                                  + "; ".join(issues2))
                 except QuotaExhausted:
                     print("  ! AI limit hit during rewrite; keeping the first draft.")
                 except Exception as ex:
@@ -1049,6 +1052,7 @@ def cmd_run(args):
         for lang in ("en", "ur"):
             html_by[lang] = build_html(art[lang], links, lang, res[lang]["related"], today,
                                        image_url, image_credit)
+        generated_by_category[story.get("category", "world")] = generated_by_category.get(story.get("category", "world"), 0) + 1
         report.append("[%s | %s]  EN %d/100 | UR %d/100 | AI FACT-CHECK PASSED AGAINST RETRIEVED PUBLISHER TEXT (NOT HUMAN REVIEW) | IMAGE EMBEDDED" %
                       (story.get("category", "world").upper(), story["topic"],
                        res["en"]["score"], res["ur"]["score"]))
@@ -1084,9 +1088,16 @@ def cmd_run(args):
                 print(f"  {lang.upper()} {'draft' if as_draft else 'published'}: {posts[lang].get('id')}")
         except Exception as ex:
             print(f"  ! Blogger error: {ex}")
-        if posts:
-            mark_used(state, story, items, idx)
+        if len(posts) == 1:
+            orphan_id = next(iter(posts.values())).get("id")
+            try:
+                if orphan_id:
+                    service.posts().delete(blogId=BLOG_ID, postId=orphan_id).execute()
+                    report.append(f"[{story.get('category')}] {story['topic']} — one-language partial post rolled back; story remains eligible for retry.")
+            except Exception as rollback_error:
+                report.append(f"[{story.get('category')}] {story['topic']} — WARNING: partial post {orphan_id} could not be rolled back: {rollback_error}")
         if len(posts) == 2:
+            mark_used(state, story, items, idx)
             state["pairs"].append({
                 "en": posts["en"]["id"], "ur": posts["ur"]["id"], "linked": False, "topic": story["topic"],
                 "slug": slug, "kw_en": [art["en"]["keyword"]], "kw_ur": [art["ur"]["keyword"]], "social": social})
@@ -1096,7 +1107,7 @@ def cmd_run(args):
     report.append("CATEGORY SUMMARY:")
     for category in categories:
         result = category_results[category]
-        report.append(f"  {category.upper()}: {result['selected']} selected from {result['candidates']} eligible headlines.")
+        report.append(f"  {category.upper()}: {result['selected']} selected; {generated_by_category.get(category, 0)} complete bilingual article pair(s) prepared from {result['candidates']} eligible headlines.")
     report.append("FACT-CHECK NOTE: automated AI consistency review against retrieved publisher-page text; not independent human fact-checking.")
     report.append("IMAGE NOTE: publisher-hosted image URL embedded in HTML; display/hotlink behavior depends on the publisher.")
     write_report((preview if args.dry_run else BASE / "reports") / (today.isoformat() + ".txt"), report)
