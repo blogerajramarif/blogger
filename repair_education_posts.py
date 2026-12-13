@@ -6,8 +6,8 @@ import agent
 
 BLOG_ID = agent.BLOG_ID
 POST_URLS = {
-    "en": "https://pakdestroyededucation.blogspot.com/2026/12/going-to-school-but-what-are-they.html",
     "ur": "https://pakdestroyededucation.blogspot.com/2026/12/blog-post_161.html",
+    "en": "https://pakdestroyededucation.blogspot.com/2026/12/going-to-school-but-what-are-they.html",
 }
 API = "https://commons.wikimedia.org/w/api.php"
 CATEGORIES = [
@@ -141,12 +141,13 @@ def main():
         try:
             post = service.posts().getByPath(blogId=BLOG_ID, path=path).execute()
         except Exception as exc:
-            raise RuntimeError(f"Could not retrieve the published {lang} post by Blogger path {path}: {exc}") from exc
+            print(f"POST NOT ACCESSIBLE ({lang}): {path}: {exc}")
+            continue
         updated = dict(post)
         updated["content"] = rebuild(post.get("content",""), images, lang)
         result = service.posts().update(blogId=BLOG_ID, postId=post_id, body=updated).execute()
         print("UPDATED", lang, result.get("title"), result.get("url"), "images:", len(images))
-    print("Both existing bilingual posts updated.")
+    print("Repair pass completed for every post accessible to the configured Blogger account.")
 
 if __name__ == "__main__":
     main()
