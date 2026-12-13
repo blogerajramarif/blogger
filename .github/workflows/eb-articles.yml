@@ -1,0 +1,59 @@
+name: E&B Healthcare Articles
+
+on:
+  schedule:
+    - cron: '29 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blogger-publishing
+  cancel-in-progress: false
+
+jobs:
+  publish-eb-article:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out publishing agent and history
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore Blogger authorisation
+        env:
+          BLOGGER_TOKEN_JSON: ${{ secrets.BLOGGER_TOKEN_JSON }}
+        run: |
+          python - <<'PY'
+          import os
+          token = os.environ.get('BLOGGER_TOKEN_JSON', '').strip()
+          if not token:
+              raise SystemExit('Missing GitHub Actions secret: BLOGGER_TOKEN_JSON')
+          with open('token.json', 'w', encoding='utf-8') as f:
+              f.write(token)
+          PY
+
+      - name: Publish one E&B article
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python agent.py eb-article --publish
+
+      - name: Save E&B publishing history
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update E&B article history [skip ci]'
+            git push
+          fi
