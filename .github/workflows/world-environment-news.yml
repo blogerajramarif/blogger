@@ -48,10 +48,13 @@ jobs:
               {"id": 2, "source": "Al Jazeera", "title": "Climate impacts prompt new action", "link": "https://example.org/c"},
               {"id": 3, "source": "Google News", "title": "Climate news roundup", "link": "https://news.google.com/example"},
           ]
-          agent.gemini_json = lambda prompt, max_tokens=3000: {
-              "stories": [{"topic": "Climate change and forest protection", "topic_ur": "ماحولیاتی تبدیلی",
-                           "item_ids": [0, 1, 2, 3], "sensitive": False}]
-          }
+          def fake_selector(prompt, max_tokens=3000):
+              topic = ("Climate change and forest protection" if "ENVIRONMENT" in prompt
+                       else "India Canada trade agreement")
+              return {"stories": [{"topic": topic, "topic_ur": "ماحولیاتی تبدیلی",
+                                   "item_ids": [0, 1, 2, 3], "sensitive": False}]}
+
+          agent.gemini_json = fake_selector
           state = {"seen": [], "used": []}
           env = agent.pick_stories(sample, [], 1, agent.used_index(state), "environment")
           assert len(env) == 1, "Environment category did not accept specialist + independent corroborating publishers"
