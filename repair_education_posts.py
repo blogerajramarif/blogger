@@ -16,7 +16,7 @@ CATEGORIES = [
     "Category:Education in Pakistan",
 ]
 GOOD = re.compile(r"(classroom|school|student|children|girls|teacher|education|computer lab|studying|training|library)", re.I)
-BAD = re.compile(r"(logo|coat of arms|map|chart|graph|university logo|college logo|\.pdf$|demolished|construction|faculty block)", re.I)
+BAD = re.compile(r"(logo|coat of arms|map|chart|graph|university logo|college logo|\.pdf$|construction|faculty block|duchess|duke|royal tour|books gift)", re.I)
 
 def strip_tags(value):
     return html.unescape(re.sub(r"<[^>]+>", "", value or "")).strip()
