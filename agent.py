@@ -668,7 +668,20 @@ def verify_story_sources(story, items):
             print(f"  ! source unavailable ({item['source']}): {ex}")
     if len(evidence) < 2:
         return [], "", ""
-    image_record = next((x for x in evidence if x.get("image_url")), {})
+    image_record = {}
+    for candidate in evidence:
+        candidate_url = candidate.get("image_url", "")
+        if not candidate_url.startswith(("https://", "http://")):
+            continue
+        try:
+            check = requests.get(candidate_url, headers=UA, timeout=12, stream=True)
+            image_ok = check.status_code == 200 and check.headers.get("content-type", "").lower().startswith("image/")
+            check.close()
+            if image_ok:
+                image_record = candidate
+                break
+        except requests.RequestException:
+            continue
     image = image_record.get("image_url", "")
     return evidence, image, image_record.get("source", "")
 
