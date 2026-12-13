@@ -80,9 +80,20 @@ def get_images():
                     return found
         except Exception as e:
             print("Commons category warning:",category,e)
-    if len(found) < 4:
-        raise RuntimeError(f"Only {len(found)} relevant, directly embeddable, freely licensed Pakistan education images found; refusing publication.")
-    return found[:5]
+    verified = []
+    for item in found:
+        try:
+            response = requests.get(item["url"], headers=headers, stream=True, timeout=25)
+            content_type = response.headers.get("Content-Type", "").lower()
+            response.raise_for_status()
+            if content_type.startswith("image/"):
+                verified.append(item)
+            response.close()
+        except Exception as exc:
+            print("Skipping broken image URL:", item["title"], exc)
+    if len(verified) < 4:
+        raise RuntimeError(f"Only {len(verified)} working, relevant, freely licensed image files verified; refusing publication.")
+    return verified[:5]
 
 def prompt(topic,images):
     imglist="\n".join("- "+x["title"]+" | "+x["page"] for x in images)
@@ -121,6 +132,8 @@ def main():
         item=data.get(lang,{})
         body=item.get("html","")
         if not item.get("title") or len(body)<4500: raise RuntimeError(f"{lang} article incomplete; nothing published.")
+        if not re.search(r"<h[12]\b", body, re.I) or len(re.findall(r"<p\b", body, re.I)) < 8:
+            raise RuntimeError(f"{lang} article lacks a proper heading/paragraph structure; nothing published.")
         for im in imgs:
             if im["url"] not in body:
                 body+=f'<figure><img src="{im["url"]}" alt="{html.escape(im["title"],quote=True)}"><figcaption>{html.escape(im["title"])}. Photo: {html.escape(im["artist"])}. <a href="{im["page"]}">Source and licence: {html.escape(im["license"])}</a>.</figcaption></figure>'
@@ -129,10 +142,11 @@ def main():
             thumb = f'<div dir="rtl" style="position:relative;width:100%;aspect-ratio:16/9;min-height:250px;max-height:540px;margin:0 auto 32px;overflow:hidden;background:#172b3a;"><img src="{imgs[0]["url"]}" alt="پاکستان کے اسکول میں تدریسی ماحول" style="display:block;width:100%;height:100%;object-fit:cover;"><div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.86),rgba(0,0,0,.02) 78%);"></div><div style="position:absolute;right:5%;left:5%;bottom:7%;color:#fff;font-family:serif;font-weight:700;font-size:clamp(26px,5vw,52px);line-height:1.8;text-shadow:0 2px 5px rgba(0,0,0,.55);">والدین کی جیبیں خالی…<br>مگر بچوں کے ہاتھ میں ہنر کہاں ہے؟</div></div>'
             body = thumb + body
         direction = "rtl" if lang == "ur" else "ltr"
+        alignment = "right" if lang == "ur" else "left"
         font_stack = "'Noto Nastaliq Urdu',serif" if lang == "ur" else "Georgia,'Times New Roman',serif"
         size = "20px" if lang == "ur" else "18px"
         line_height = "2.1" if lang == "ur" else "1.85"
-        layout_css = f'<style>@import url("https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap");.edu-article{{box-sizing:border-box;width:100%;max-width:940px;margin:0 auto;padding:0 18px 36px;color:#20252b;font-family:{font_stack};font-size:{size};line-height:{line_height};overflow:visible}}.edu-article *{{box-sizing:border-box;max-width:100%}}.edu-article h1{{font-size:34px;line-height:1.7;color:#172b3a;margin:28px 0 20px}}.edu-article h2{{font-size:27px;line-height:1.7;color:#163d4b;margin:38px 0 14px;padding-bottom:9px;border-bottom:2px solid #c58b37}}.edu-article p{{margin:0 0 22px}}.edu-article img{{max-width:100%;height:auto}}.edu-article figure{{margin:30px 0}}.edu-article figcaption{{font:12px/1.5 Arial,sans-serif;color:#66717a;text-align:left;direction:ltr}}@media(max-width:600px){{.edu-article{{padding:0 12px 26px;font-size:18px;line-height:2}}.edu-article h1{{font-size:28px}}.edu-article h2{{font-size:23px}}}}</style>'
+        layout_css = f'<style>@import url("https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap");.edu-article{{box-sizing:border-box;display:block;width:100%;max-width:960px;margin:0 auto;padding:0 22px 42px;color:#20252b;font-family:{font_stack};font-size:{size};line-height:{line_height};text-align:{alignment};overflow:visible;word-wrap:break-word}}.edu-article *{{box-sizing:border-box;max-width:100%}}.edu-article p{{font-size:1em!important}}.edu-article h1,.edu-article h2,.edu-article h3{{font-family:{font_stack};font-weight:700}}.edu-article h1{{font-size:34px;line-height:1.7;color:#172b3a;margin:28px 0 20px}}.edu-article h2{{font-size:27px;line-height:1.7;color:#163d4b;margin:38px 0 14px;padding-bottom:9px;border-bottom:2px solid #c58b37}}.edu-article p{{margin:0 0 22px}}.edu-article img{{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}}.edu-article figure{{display:block;width:100%;margin:34px 0 40px;padding:0}}.edu-article figcaption{{font:12px/1.5 Arial,sans-serif;color:#66717a;text-align:left;direction:ltr}}@media(max-width:600px){{.edu-article{{padding:0 12px 30px;font-size:18px;line-height:2.15}}.edu-article h1{{font-size:28px}}.edu-article h2{{font-size:23px}}}}</style>'
         body = layout_css + f'<div class="edu-article" dir="{direction}">' + body + '</div>'
         OUT.mkdir(parents=True,exist_ok=True)
         page=f"<!doctype html><html lang='{lang}'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{html.escape(item['title'])}</title></head><body>{body}</body></html>"
