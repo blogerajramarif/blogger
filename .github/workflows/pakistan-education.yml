@@ -52,6 +52,7 @@ jobs:
           with open('token.json', 'w', encoding='utf-8') as f:
               f.write(token)
           PY
+      # One-time repair trigger updates the currently live Urdu post without republishing it.
       - name: Apply Jameel Noori Nastaleeq to published Urdu feature
         if: github.event_name == 'push' && contains(github.event.head_commit.message, 'REPAIR-URDU-FONT')
         run: python repair_urdu_font.py
