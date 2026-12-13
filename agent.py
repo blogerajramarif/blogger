@@ -667,7 +667,7 @@ def verify_story_sources(story, items):
         except requests.RequestException as ex:
             print(f"  ! source unavailable ({item['source']}): {ex}")
     if len(evidence) < 2:
-        return [], ""
+        return [], "", ""
     image_record = next((x for x in evidence if x.get("image_url")), {})
     image = image_record.get("image_url", "")
     return evidence, image, image_record.get("source", "")
