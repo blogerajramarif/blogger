@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Independent Pakistan Education Reality & Skills Reform Blogger stream."""
+import argparse, datetime, html, json, re
+from pathlib import Path
+import requests
+import agent
+
+BASE = Path(__file__).parent
+STATE = BASE / "education_state.json"
+OUT = BASE / "preview" / "pakistan-education"
+API = "https://commons.wikimedia.org/w/api.php"
+TOPICS = [
+"اسکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ — school attendance versus actual learning",
+"رٹّا، نمبر اور خالی ذہن — memorisation versus understanding",
+"فیس، ٹیوشن اور والدین کا بوجھ — family costs and learning outcomes",
+"انگریزی کا خوف، ریاضی کی کمزوری — foundational literacy and numeracy",
+"ڈگری کے بعد ہنر کہاں؟ — education-to-work transition",
+"کلاس روم میں استاد، مگر سیکھنے کا وقت کہاں؟ — teaching practice",
+"اسکول میں ڈیجیٹل دور کی تیاری — digital and AI literacy",
+"لڑکیوں کی تعلیم: داخلے سے آگے، سیکھنے اور روزگار تک",
+"فنی تعلیم کو کم تر کیوں سمجھا جاتا ہے؟ — vocational pathways",
+"امتحان پاس، مسئلہ حل نہیں — critical thinking and application",
+"ابتدائی جماعتیں، پوری زندگی کی بنیاد — early childhood learning",
+"سرکاری یا نجی؟ والدین اسکول سے کون سے سوال پوچھیں؟"
+]
+SOURCES = [
+("ASER Pakistan 2025 National Report","https://aserpakistan.org/document/2025/aser_national_2025.pdf"),
+("Ministry of Federal Education — ASER 2025 findings","https://mofept.gov.pk/NewsDetail/MDRkMTM4ZDYtODI1ZC00OWZjLTllODEtZjIwOWNiNmQ0YzJi"),
+("Pakistan Institute of Education — Education Statistics","https://pie.gov.pk/Detail/NzgwYWRmZjQtOWFlYi00YTAxLThkMzMtOTU5NWNhODY3Mzcz"),
+("UNICEF — The State of Children in Pakistan 2024","https://www.unicef.org/pakistan/media/7456/file/State-of-Children-Report%20Final%20%282%29.pdf.pdf")
+]
+FACTS = """For the first feature, use only these ASER Pakistan 2025 facts:
+The survey covered 138 districts, 117,058 households and 183,876 children aged 3–16; 125,682 children aged 5–16 were assessed in language and arithmetic.
+Class 5: 52.3% could read a Class 2-level Urdu/Sindhi story; 56.3% could read Class 2-level English sentences; 49.6% could perform two-digit division.
+Class 3: 12.4% could read a story; 13.8% could read Class 2-level English sentences; 9.1% could perform two-digit division.
+7.7% of children were reported out of school in this ASER survey. Do not conflate this survey estimate with administrative estimates.
+Paid tuition: 49.2% of private-school students and 24.4% of government-school students. Do not claim tuition caused the learning results.
+Class 5 private-school results: 57.1%, 61.1%, 53.6% for Urdu/Sindhi story reading, English sentence reading and division. Government-school results: 49.8%, 53.9%, 47.4%.
+Assessment tools test competencies up to Class 2 level. Explain survey scope and limitations. Do not generalise these results to every child or school. Do not add unsupported statistics, fees, salaries, quotes or personal stories."""
+def state_load():
+    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"published":[],"next_topic":0}
+def state_save(s):
+    STATE.write_text(json.dumps(s,ensure_ascii=False,indent=2),encoding="utf-8")
+def get_images():
+    queries=["Pakistan school classroom education","Pakistan rural school classroom building","Pakistan classroom desks school","Pakistan vocational training students","Pakistan teacher classroom lesson"]
+    found=[]; seen=set(); headers={"User-Agent":"PakistanEducationEditorialBot/1.0"}
+    for q in queries:
+        try:
+            p={"action":"query","format":"json","generator":"search","gsrnamespace":6,"gsrsearch":q,"gsrlimit":8,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1400}
+            pages=requests.get(API,params=p,headers=headers,timeout=25).json().get("query",{}).get("pages",{}).values()
+            for page in pages:
+                ii=(page.get("imageinfo") or [{}])[0]; m=ii.get("extmetadata",{})
+                lic=(m.get("LicenseShortName",{}).get("value") or "")
+                if not any(x in lic.lower() for x in ("cc by","cc0","public domain")): continue
+                url=ii.get("thumburl") or ii.get("url")
+                if not url or url in seen: continue
+                seen.add(url); title=page.get("title","").replace("File:","")
+                artist=re.sub("<[^>]+>","",m.get("Artist",{}).get("value","Wikimedia Commons contributor"))
+                pageurl="https://commons.wikimedia.org/wiki/"+requests.utils.quote(page.get("title","").replace(" ","_"))
+                found.append({"url":url,"title":title,"artist":html.unescape(artist),"license":lic,"page":pageurl})
+                if len(found)==5: return found
+        except Exception as e: print("Commons search warning:",e)
+    return found
+def prompt(topic,images):
+    imglist="\n".join("- "+x["title"]+" | "+x["page"] for x in images)
+    src="\n".join("- "+n+": "+u for n,u in SOURCES)
+    facts=FACTS if topic==TOPICS[0] else "Use only verifiable claims supported by the source links. Do not invent statistics or treat old data as current."
+    return f"""You are the senior investigative editor of a Pakistan-focused education publication.
+Create a substantial bilingual feature for Pakistan Education Reality & Skills Reform.
+TOPIC: {topic}
+DATE: {datetime.date.today().isoformat()}
+EVIDENCE: {facts}
+SOURCES (link relevant sources naturally in a Sources section in BOTH versions):
+{src}
+AVAILABLE FREE-LICENSED PHOTOGRAPHS (use all five, each with caption, alt text, photographer credit and licence/source link):
+{imglist}
+EDITORIAL RULES:
+Pakistan only. Be hard-hitting, emotionally compelling and fair. Critique systems, incentives, curriculum, teaching practices, assessment and accountability; never shame children, teachers as a class or poor families. Explain the difference between enrolment, attendance, grade progression, exam marks and actual learning. Give parents useful questions and propose measurable reforms. Never invent interviews, quotations, named schools, scenes, incidents, fees or personal stories. Do not claim to have visited a school.
+For the first article, title framing must be "اسکول جا رہے ہیں، سیکھ کیا رہے ہیں؟"; thumbnail hook: "والدین کی جیبیں خالی… مگر بچوں کے ہاتھ میں ہنر کہاں ہے؟"
+Be precise about ASER sample, year, denominators and Class 2-level assessment tools. Never imply every child or school has the same result.
+Use all five supplied images, not generic decorative images. Embed exact URLs, meaningful alt text and figure captions with credits and licence links. Never invent image credits.
+English article 1,100–1,400 words; Urdu article 1,100–1,400 words. Both must stand alone and sound naturally written, not line-by-line translations. Each needs a strong opening, 5–7 substantive sections, practical conclusion and linked Sources section.
+No fabricated facts, quotations, sources or statistics. Return JSON only:
+{{"en":{{"title":"","description":"","html":""}},"ur":{{"title":"","description":"","html":""}}}}
+HTML tags allowed: h1,h2,h3,p,ul,ol,li,strong,em,a,figure,img,figcaption,blockquote. No CSS, scripts or markdown."""
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--dry-run",action="store_true"); ap.add_argument("--publish",action="store_true"); ap.add_argument("--force",action="store_true")
+    args=ap.parse_args(); st=state_load(); today=datetime.date.today().isoformat()
+    if st["published"] and st["published"][-1].get("date")==today and not args.force: raise SystemExit("Today's Pakistan education article is already recorded; duplicate blocked.")
+    idx=0 if not st["published"] else int(st.get("next_topic",1))%len(TOPICS)
+    topic=TOPICS[idx]; print("Writing:",topic)
+    imgs=get_images()
+    if len(imgs)<4: raise RuntimeError(f"Only {len(imgs)} freely licensed images found; refusing to publish an under-illustrated article.")
+    data=agent.gemini_json(prompt(topic,imgs),12000)
+    posts={}
+    for lang in ("en","ur"):
+        item=data.get(lang,{})
+        body=item.get("html","")
+        if not item.get("title") or len(body)<4500: raise RuntimeError(f"{lang} article incomplete; nothing published.")
+        for im in imgs:
+            if im["url"] not in body:
+                body+=f'<figure><img src="{im["url"]}" alt="{html.escape(im["title"],quote=True)}"><figcaption>{html.escape(im["title"])}. Photo: {html.escape(im["artist"])}. <a href="{im["page"]}">Source and licence: {html.escape(im["license"])}</a>.</figcaption></figure>'
+        if len(re.findall(r"<img\\b",body,re.I))<4: raise RuntimeError(f"{lang} article has fewer than four images.")
+        OUT.mkdir(parents=True,exist_ok=True)
+        page=f"<!doctype html><html lang='{lang}'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{html.escape(item['title'])}</title></head><body>{body}</body></html>"
+        (OUT/f"{today}-{lang}.html").write_text(page,encoding="utf-8")
+        posts[lang]={"title":item["title"],"body":body}
+    (OUT/f"{today}-image-credits.json").write_text(json.dumps(imgs,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("Bilingual previews saved; images:",len(imgs))
+    if args.dry_run: print("DRY RUN: nothing sent to Blogger."); return
+    if not args.publish: raise SystemExit("Publishing requires --publish.")
+    service=agent.blogger_service(); made=[]
+    try:
+        for lang,label in (("en","English"),("ur","Urdu")):
+            p=service.posts().insert(blogId=agent.BLOG_ID,isDraft=False,body={"kind":"blogger#post","title":posts[lang]["title"],"content":posts[lang]["body"],"labels":["Pakistan Education","Education Reform","Skills","Pakistan",label]}).execute()
+            made.append(p)
+    except Exception:
+        for p in made:
+            try: service.posts().delete(blogId=agent.BLOG_ID,postId=p["id"]).execute()
+            except Exception: pass
+        raise
+    st["published"].append({"date":today,"topic":topic,"en_url":made[0].get("url"),"ur_url":made[1].get("url"),"en_id":made[0].get("id"),"ur_id":made[1].get("id")})
+    st["published"]=st["published"][-200:]; st["next_topic"]=(idx+1)%len(TOPICS); state_save(st)
+    print("PUBLISHED EN:",made[0].get("url")); print("PUBLISHED UR:",made[1].get("url"))
+if __name__=="__main__": main()
