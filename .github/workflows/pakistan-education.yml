@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'education_agent.py'
+      - 'repair_urdu_font.py'
       - '.github/workflows/pakistan-education.yml'
   schedule:
     - cron: '11 4 * * *'
