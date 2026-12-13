@@ -2,7 +2,7 @@ name: E&B Healthcare Articles
 
 on:
   schedule:
-    - cron: '29 3 * * *'
+    - cron: '29 3 */2 * *'
   workflow_dispatch:
 
 permissions:
