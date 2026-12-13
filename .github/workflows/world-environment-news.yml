@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '11 */4 * * *'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Safe test only (do not publish to Blogger)'
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -42,7 +48,18 @@ jobs:
               f.write(token)
           PY
 
+      - name: Generate English and Urdu news previews (manual safe test)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SEO_AUTOFIX: '1'
+          MIN_SCORE: '75'
+          IMAGE_ENABLED: '0'
+        run: python agent.py run --dry-run --count 3
+
       - name: Publish English and Urdu news (sensitive stories remain drafts)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -51,7 +68,17 @@ jobs:
           IMAGE_ENABLED: '0'
         run: python agent.py run --publish --count 3
 
+      - name: Upload news previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-environment-news-preview
+          path: preview/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Save duplicate and publishing history
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
