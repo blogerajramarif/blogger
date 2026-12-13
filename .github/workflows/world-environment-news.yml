@@ -6,7 +6,8 @@ on:
       - 'agent.py'
       - '.github/workflows/world-environment-news.yml'
   schedule:
-    - cron: '11 */4 * * *'
+    # Pakistan time (UTC+5): 9:11 AM, 1:11 PM, 5:11 PM, 9:11 PM; skip 1:00–7:00 AM.
+    - cron: '11 4,8,12,16 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
