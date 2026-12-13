@@ -48,7 +48,7 @@ jobs:
               f.write(token)
           PY
 
-      - name: Generate English and Urdu news previews (manual safe test)
+      - name: Generate separate World and Environment previews (English and Urdu)
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -56,9 +56,9 @@ jobs:
           SEO_AUTOFIX: '1'
           MIN_SCORE: '75'
           IMAGE_ENABLED: '0'
-        run: python agent.py run --dry-run --count 3
+        run: python agent.py run --dry-run --category both --count 1
 
-      - name: Publish English and Urdu news (sensitive stories remain drafts)
+      - name: Publish verified World and Environment news (sensitive stories remain drafts)
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -66,7 +66,7 @@ jobs:
           SEO_AUTOFIX: '1'
           MIN_SCORE: '75'
           IMAGE_ENABLED: '0'
-        run: python agent.py run --publish --count 3
+        run: python agent.py run --publish --category both --count 1
 
       - name: Upload news previews
         if: always()
