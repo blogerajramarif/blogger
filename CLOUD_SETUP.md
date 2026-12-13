@@ -15,12 +15,12 @@ The workflows create `token.json` only on the temporary GitHub Actions runner. `
 ## Schedules
 
 - World and environment news: every four hours (UTC schedule).
-- E&B healthcare article: every two days (UTC day-of-month schedule; GitHub may delay scheduled starts).
+- E&B healthcare article: scheduled at 03:29 UTC on every other calendar day of the month (`*/2`). The agent also enforces a minimum 2-day gap using `state.json`; GitHub may delay scheduled starts.
 - Both workflows can also be started manually from the repository's **Actions** tab.
 
 ## Safety and current limitations
 
 - Sensitive news is kept as a Blogger draft by the existing agent.
 - `state.json` is committed after successful runs so duplicate checks and E&B interval history survive disposable runners.
-- The current source does not upload/embed generated thumbnails in Blogger posts. Image generation is disabled in these workflows; image hosting and Blogger embedding need a separate implementation and test.
+- E&B articles currently embed a fixed, remotely hosted Unsplash hero image in the post HTML; it is not generated per article. World/environment news posts do not yet receive topic-specific thumbnail images. Automated image generation is disabled, and no image-upload/hosting pipeline has been implemented or tested.
 - The existing agent's source verification and content quality checks are not a substitute for editorial review. Check early posts and workflow logs before relying on unattended publication.
