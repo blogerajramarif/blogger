@@ -5,9 +5,9 @@ from pathlib import Path
 import agent
 
 BLOG_ID = agent.BLOG_ID
-POSTS = {
-    "en": "5754093309662331991",
-    "ur": "4487418761519825893",
+POST_URLS = {
+    "en": "https://pakdestroyededucation.blogspot.com/2026/12/going-to-school-but-what-are-they.html",
+    "ur": "https://pakdestroyededucation.blogspot.com/2026/12/blog-post_161.html",
 }
 API = "https://commons.wikimedia.org/w/api.php"
 CATEGORIES = [
@@ -135,8 +135,17 @@ def main():
     for im in images:
         print("-", im["title"], "|", im["license"], "|", im["page"])
     service = agent.blogger_service()
-    for lang, post_id in POSTS.items():
-        post = service.posts().get(blogId=BLOG_ID, postId=post_id).execute()
+    listed, page_token = [], None
+    while True:
+        page = service.posts().list(blogId=BLOG_ID, fetchBodies=True, maxResults=500, pageToken=page_token).execute()
+        listed.extend(page.get("items", []))
+        page_token = page.get("nextPageToken")
+        if not page_token:
+            break
+    for lang, expected_url in POST_URLS.items():
+        post = next((p for p in listed if (p.get("url") or "").rstrip("/") == expected_url.rstrip("/")), None)
+        if post is None:
+            raise RuntimeError(f"Could not locate the published {lang} post by its saved public URL: {expected_url}")
         updated = dict(post)
         updated["content"] = rebuild(post.get("content",""), images, lang)
         result = service.posts().update(blogId=BLOG_ID, postId=post_id, body=updated).execute()
