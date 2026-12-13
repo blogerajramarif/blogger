@@ -642,6 +642,7 @@ def verify_story_sources(story, items):
             final_url = response.url
             canonical = re.search(r'<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', page, re.I)
             canonical_url = html.unescape(canonical.group(1)) if canonical else final_url
+            canonical_url = requests.compat.urljoin(final_url, canonical_url)
             host = urlparse(canonical_url).netloc.lower().removeprefix("www.")
             if not host or host.endswith("google.com") or host in seen_hosts:
                 continue
@@ -667,8 +668,9 @@ def verify_story_sources(story, items):
             print(f"  ! source unavailable ({item['source']}): {ex}")
     if len(evidence) < 2:
         return [], ""
-    image = next((x["image_url"] for x in evidence if x.get("image_url")), "")
-    return evidence, image
+    image_record = next((x for x in evidence if x.get("image_url")), {})
+    image = image_record.get("image_url", "")
+    return evidence, image, image_record.get("source", "")
 
 
 def fact_check_article(art, story):
@@ -878,7 +880,7 @@ def cmd_run(args):
     for n, story in enumerate(stories, 1):
         print(f"\n[{n}] [{story.get('category', 'world').upper()}] {story['topic']}  (sensitive={story['sensitive']})")
         time.sleep(6)
-        story["evidence"], image_url = verify_story_sources(story, items)
+        story["evidence"], image_url, image_credit = verify_story_sources(story, items)
         if len(story["evidence"]) < 2:
             msg = "Skipped: fewer than two accessible, independent original publisher pages."
             print("  ! " + msg)
@@ -918,6 +920,9 @@ def cmd_run(args):
                     res2 = evaluate(art2, links, state)
                     if res2["en"]["score"] + res2["ur"]["score"] > res["en"]["score"] + res["ur"]["score"]:
                         art, res = art2, res2
+                        approved, issues = fact_check_article(art, story)
+                        if not approved:
+                            raise ValueError("SEO rewrite failed fact-check: " + "; ".join(issues))
                 except QuotaExhausted:
                     print("  ! AI limit hit during rewrite; keeping the first draft.")
                 except Exception as ex:
@@ -944,7 +949,7 @@ def cmd_run(args):
         html_by = {}
         for lang in ("en", "ur"):
             html_by[lang] = build_html(art[lang], links, lang, res[lang]["related"], today,
-                                       image_url, story["evidence"][0]["source"])
+                                       image_url, image_credit)
         report.append("[%s | %s]  EN %d/100 | UR %d/100 | FACT-CHECK PASSED | IMAGE EMBEDDED" %
                       (story.get("category", "world").upper(), story["topic"],
                        res["en"]["score"], res["ur"]["score"]))
@@ -970,7 +975,9 @@ def cmd_run(args):
         posts = {}
         try:
             for lang, lang_label in (("en", "English"), ("ur", "Urdu")):
-                labels = clean_labels(art[lang]["labels"] + art["countries"] + [lang_label] + extra_label, 9)
+                category_label = "Environment News" if story.get("category") == "environment" else "World News"
+                labels = clean_labels(art[lang]["labels"] + art["countries"] +
+                                      [category_label, lang_label] + extra_label, 9)
                 posts[lang] = service.posts().insert(
                     blogId=BLOG_ID, isDraft=as_draft,
                     body={"kind": "blogger#post", "title": art[lang]["title"], "content": html_by[lang],
@@ -992,8 +999,9 @@ def cmd_run(args):
         print("\nDRY RUN finished. Files are in the 'preview' folder and NOTHING was sent to Blogger.\n"
               "To create drafts in Blogger, run:  python agent.py run")
     else:
-        print("\nDone. Open Blogger > Posts: the drafts are ready. Optional: click the blank first line of a draft and\n"
-              "Insert image, then press Publish. Scores and photo alt texts are in reports/" + today.isoformat() + ".txt")
+        print("\nDone. Open Blogger > Posts to review the English and Urdu posts. Publisher images are embedded, "
+              "and only stories that pass the source and fact-check gates can be posted. "
+              "Scores and verification notes are in reports/" + today.isoformat() + ".txt")
 
 
 def add_inside(content, add):
