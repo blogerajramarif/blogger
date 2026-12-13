@@ -101,7 +101,10 @@ def main():
         for im in imgs:
             if im["url"] not in body:
                 body+=f'<figure><img src="{im["url"]}" alt="{html.escape(im["title"],quote=True)}"><figcaption>{html.escape(im["title"])}. Photo: {html.escape(im["artist"])}. <a href="{im["page"]}">Source and licence: {html.escape(im["license"])}</a>.</figcaption></figure>'
-        if len(re.findall(r"<img\\b",body,re.I))<4: raise RuntimeError(f"{lang} article has fewer than four images.")
+        if len(re.findall(r"<img\b",body,re.I))<4: raise RuntimeError(f"{lang} article has fewer than four images.")
+        if idx == 0:
+            thumb = f'<div dir="rtl" style="position:relative;min-height:360px;margin:0 auto 28px;display:flex;align-items:flex-end;padding:30px;box-sizing:border-box;background:linear-gradient(0deg,rgba(0,0,0,.94),rgba(0,0,0,.10)),url({imgs[0]["url"]}) center/cover;border:5px solid #d5a640;"><div style="max-width:900px;color:#fff;font-family:Arial,sans-serif;font-weight:900;font-size:clamp(30px,6vw,64px);line-height:1.35;text-shadow:2px 3px 8px #000;">والدین کی جیبیں خالی…<br>مگر بچوں کے ہاتھ میں ہنر کہاں ہے؟</div></div>'
+            body = thumb + body
         OUT.mkdir(parents=True,exist_ok=True)
         page=f"<!doctype html><html lang='{lang}'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{html.escape(item['title'])}</title></head><body>{body}</body></html>"
         (OUT/f"{today}-{lang}.html").write_text(page,encoding="utf-8")
