@@ -305,11 +305,19 @@ def is_environment_topic(topic):
     return any(term in low for term in terms)
 
 
+FEED_DIAGNOSTICS = {}
+
+
 def fetch_items():
     items = []
+    FEED_DIAGNOSTICS.clear()
     for name, url in FEEDS.items():
         try:
             feed = feedparser.parse(url, request_headers=UA)
+            FEED_DIAGNOSTICS[name] = {
+                "entries": len(feed.entries),
+                "warning": str(getattr(feed, "bozo_exception", ""))[:180] if getattr(feed, "bozo", False) else "",
+            }
             for e in feed.entries[:20]:
                 link = e.get("link", "")
                 if not link.startswith(("https://", "http://")):
@@ -322,8 +330,12 @@ def fetch_items():
                     "published": e.get("published", e.get("updated", "")),
                 })
         except Exception as ex:
+            FEED_DIAGNOSTICS[name] = {"entries": 0, "warning": str(ex)[:180]}
             print(f"  ! feed failed: {name}: {ex}")
     print(f"Fetched {len(items)} headlines from {len(FEEDS)} feeds.")
+    empty = [name for name, info in FEED_DIAGNOSTICS.items() if info.get("entries", 0) == 0]
+    if empty:
+        print("  ! Feeds with no entries: " + ", ".join(empty))
     return items
 
 
@@ -387,14 +399,21 @@ def mark_used(state, story, items, idx=None):
 
 
 def pick_stories(items, seen, count, idx, category="world"):
-    fresh = {i["id"] for i in items if not is_used(i, idx)
-             and ((is_environment_source(i["source"])) if category == "environment"
-                  else (not is_environment_source(i["source"]) and not is_trends(i["source"])))}
+    # Environment specialists define the category, while reputable general publishers may
+    # corroborate the same environmental event. Aggregators are never eligible as evidence.
+    fresh = {i["id"] for i in items if not is_used(i, idx) and not is_trends(i["source"])
+             and i["source"] != "Google News"
+             and (category == "environment" or not is_environment_source(i["source"]))}
     if not fresh:
         return []
     listing = "\n".join(f"[{i['id']}] ({i['source']}) {i['title']}" for i in items if i["id"] in fresh)
     if category == "environment":
-        brief = "Choose environmental journalism only: climate change, extreme weather, pollution, conservation, wildlife, biodiversity, oceans, forests, energy transition, water or environmental policy. Do not select general crime, politics or celebrity stories unless the environmental issue is central."
+        brief = ("Choose environmental journalism only: climate change, extreme weather, pollution, conservation, "
+                 "wildlife, biodiversity, oceans, forests, energy transition, water or environmental policy. "
+                 "At least one selected headline MUST come from a specialist environmental publisher "
+                 "(Inside Climate News, Carbon Brief, Mongabay, Grist, Yale Environment 360, NOAA or The Guardian Environment). "
+                 "Other reputable original publishers may corroborate the same event. Do not select general crime, "
+                 "politics or celebrity stories unless the environmental issue is central.")
     else:
         brief = "Choose international world news only: diplomacy, politics, business, society, science, major events and public affairs. Do not choose environment-led stories; those belong in the separate Environment stream."
     prompt = f"""You are selecting {category.upper()} news stories for a two-language international news desk.
@@ -419,8 +438,10 @@ HEADLINES:
         if not isinstance(s, dict) or not s.get("topic"):
             continue
         ids = [i for i in s.get("item_ids", []) if isinstance(i, int) and i in fresh]
-        outlets = {items[i]["source"] for i in ids if not is_trends(items[i]["source"])}
-        if category == "environment" and not is_environment_topic(s.get("topic")):
+        outlets = {items[i]["source"] for i in ids
+                   if not is_trends(items[i]["source"]) and items[i]["source"] != "Google News"}
+        specialist_outlets = {items[i]["source"] for i in ids if is_environment_source(items[i]["source"])}
+        if category == "environment" and (not is_environment_topic(s.get("topic")) or not specialist_outlets):
             continue
         if len(outlets) >= 2:
             s["item_ids"] = ids
@@ -655,8 +676,15 @@ def verify_story_sources(story, items):
                 text = (title + ". " + description).strip()
             if len(text) < 100:
                 continue
-            image_url = (item.get("image_url") or _meta_value(page, "og:image")
-                         or _meta_value(page, "twitter:image", "name"))
+            # Prefer publisher page metadata (usually the full-size editorial image) over
+            # RSS thumbnail URLs, which are often tiny variants such as BBC's /240/ images.
+            image_candidates = [
+                _meta_value(page, "og:image"),
+                _meta_value(page, "twitter:image", "name"),
+                item.get("image_url", ""),
+            ]
+            image_candidates = [x for x in image_candidates if x]
+            image_url = image_candidates[0] if image_candidates else ""
             if image_url.startswith("//"):
                 image_url = "https:" + image_url
             if image_url and not image_url.startswith(("https://", "http://")):
@@ -669,10 +697,17 @@ def verify_story_sources(story, items):
     if len(evidence) < 2:
         return [], "", ""
     image_record = {}
+    # Try higher-resolution-looking publisher images before known thumbnail variants.
+    image_candidates = []
     for candidate in evidence:
         candidate_url = candidate.get("image_url", "")
-        if not candidate_url.startswith(("https://", "http://")):
-            continue
+        if candidate_url.startswith(("https://", "http://")):
+            low = candidate_url.lower()
+            is_thumbnail = bool(re.search(r"/(?:120|160|240|320|360|480)/|(?:width|w)=(?:120|160|240|320|360|480)(?:&|$)", low))
+            image_candidates.append((is_thumbnail, candidate))
+    image_candidates.sort(key=lambda pair: pair[0])
+    for _, candidate in image_candidates:
+        candidate_url = candidate["image_url"]
         try:
             check = requests.get(candidate_url, headers=UA, timeout=12, stream=True)
             image_ok = check.status_code == 200 and check.headers.get("content-type", "").lower().startswith("image/")
@@ -858,7 +893,8 @@ def write_social(path, topic, social, en_url="[LINK]", ur_url="[LINK]"):
 
 def write_report(path, entries):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a", encoding="utf-8") as f:
+    # One report per execution: never mix stale diagnostics from earlier runs on the same day.
+    with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(entries) + "\n")
 
 
@@ -866,29 +902,79 @@ def write_report(path, entries):
 def cmd_run(args):
     state = load_state()
     items = fetch_items()
-    if not items:
-        sys.exit("No headlines fetched. Check your internet connection.")
     categories = ("world", "environment") if args.category == "both" else (args.category,)
+    today = datetime.date.today()
+    report = [f"NEWS RUN REPORT — {today.isoformat()}", f"Requested categories: {', '.join(categories)}",
+              f"Headlines fetched: {len(items)} from {len(FEEDS)} configured feeds", ""]
+    if not items:
+        report.append("RUN STATUS: FAILED — no RSS headlines were fetched.")
+        report.extend(f"FEED {name}: {info.get('warning') or 'no entries'}"
+                      for name, info in FEED_DIAGNOSTICS.items())
+        target = (BASE / "preview" if args.dry_run else BASE / "reports") / (today.isoformat() + ".txt")
+        write_report(target, report)
+        print("No headlines fetched. A diagnostic report was saved.")
+        return
+
     stories = []
-    try:
-        for category in categories:
+    category_results = {}
+    for category in categories:
+        if category == "environment":
+            candidates = [i for i in items if not is_trends(i["source"]) and i["source"] != "Google News"]
+            specialist_count = sum(1 for i in candidates if is_environment_source(i["source"]))
+        else:
+            candidates = [i for i in items if not is_trends(i["source"]) and i["source"] != "Google News"
+                          and not is_environment_source(i["source"])]
+            specialist_count = None
+        try:
             picked = pick_stories(items, state["seen"], args.count, used_index(state), category)
-            print(f"Selected {len(picked)} {category} stories.")
+            category_results[category] = {"candidates": len(candidates), "specialists": specialist_count,
+                                          "selected": len(picked)}
+            print(f"Selected {len(picked)} {category} stories from {len(candidates)} eligible headlines.")
             stories.extend(picked)
-    except QuotaExhausted:
-        sys.exit("AI free limit reached. Try again later (limits reset daily).")
-    idx = used_index(state)  # fresh copy: picking above only reserved stories inside this run
+        except QuotaExhausted:
+            category_results[category] = {"candidates": len(candidates), "specialists": specialist_count,
+                                          "selected": 0, "error": "AI quota exhausted during story selection"}
+            print(f"  ! AI quota exhausted while selecting {category} stories.")
+        except Exception as ex:
+            category_results[category] = {"candidates": len(candidates), "specialists": specialist_count,
+                                          "selected": 0, "error": str(ex)[:300]}
+            print(f"  ! {category} selection failed: {ex}")
+
+    for category in categories:
+        result = category_results[category]
+        if result["selected"]:
+            report.append(f"[{category.upper()}] SELECTED: {result['selected']} story/stories.")
+        elif result.get("error"):
+            report.append(f"[{category.upper()}] NOT GENERATED: {result['error']}.")
+        elif result["candidates"] == 0:
+            report.append(f"[{category.upper()}] NOT GENERATED: no eligible headlines arrived from the configured feeds.")
+        elif category == "environment" and result.get("specialists", 0) == 0:
+            report.append(f"[{category.upper()}] NOT GENERATED: no specialist environmental-feed headlines were available.")
+        else:
+            report.append(f"[{category.upper()}] NOT GENERATED: no story met the independent-publisher and category checks.")
+    report.append("")
+    for name, info in FEED_DIAGNOSTICS.items():
+        status = f"{info.get('entries', 0)} entries"
+        if info.get("warning"):
+            status += f"; feed warning: {info['warning']}"
+        report.append(f"FEED {name}: {status}")
+
+    idx = used_index(state)
     print(f"Picked {len(stories)} NEW stories (already-written ones are skipped).")
     if not stories:
-        sys.exit("Nothing new since the last run. No AI quota used.")
+        report.append("")
+        report.append("RUN STATUS: COMPLETED — no eligible stories were selected; nothing was sent to Blogger.")
+        target = (BASE / "preview" if args.dry_run else BASE / "reports") / (today.isoformat() + ".txt")
+        write_report(target, report)
+        print(f"No articles generated. Diagnostic report: {target}")
+        return
+
     service = None if args.dry_run else blogger_service()
     preview = BASE / "preview"
     if args.dry_run:
         preview.mkdir(exist_ok=True)
-    today = datetime.date.today()
     images_dir = BASE / "images"
-    social_dir = preview if args.dry_run else BASE / "social_posts"
-    report = []
+    social_dir = preview if args.dry_run else BASE / "social_posts";
 
     for n, story in enumerate(stories, 1):
         print(f"\n[{n}] [{story.get('category', 'world').upper()}] {story['topic']}  (sensitive={story['sensitive']})")
@@ -963,7 +1049,7 @@ def cmd_run(args):
         for lang in ("en", "ur"):
             html_by[lang] = build_html(art[lang], links, lang, res[lang]["related"], today,
                                        image_url, image_credit)
-        report.append("[%s | %s]  EN %d/100 | UR %d/100 | FACT-CHECK PASSED | IMAGE EMBEDDED" %
+        report.append("[%s | %s]  EN %d/100 | UR %d/100 | AI FACT-CHECK PASSED AGAINST RETRIEVED PUBLISHER TEXT (NOT HUMAN REVIEW) | IMAGE EMBEDDED" %
                       (story.get("category", "world").upper(), story["topic"],
                        res["en"]["score"], res["ur"]["score"]))
         for lang in ("en", "ur"):
@@ -1006,8 +1092,14 @@ def cmd_run(args):
                 "slug": slug, "kw_en": [art["en"]["keyword"]], "kw_ur": [art["ur"]["keyword"]], "social": social})
             save_state(state)
 
-    if report:
-        write_report((preview if args.dry_run else BASE / "reports") / (today.isoformat() + ".txt"), report)
+    report.append("")
+    report.append("CATEGORY SUMMARY:")
+    for category in categories:
+        result = category_results[category]
+        report.append(f"  {category.upper()}: {result['selected']} selected from {result['candidates']} eligible headlines.")
+    report.append("FACT-CHECK NOTE: automated AI consistency review against retrieved publisher-page text; not independent human fact-checking.")
+    report.append("IMAGE NOTE: publisher-hosted image URL embedded in HTML; display/hotlink behavior depends on the publisher.")
+    write_report((preview if args.dry_run else BASE / "reports") / (today.isoformat() + ".txt"), report)
     if args.dry_run:
         print("\nDRY RUN finished. Files are in the 'preview' folder and NOTHING was sent to Blogger.\n"
               "To create drafts in Blogger, run:  python agent.py run")
