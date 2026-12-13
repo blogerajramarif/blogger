@@ -443,6 +443,8 @@ HEADLINES:
         specialist_outlets = {items[i]["source"] for i in ids if is_environment_source(items[i]["source"])}
         if category == "environment" and (not is_environment_topic(s.get("topic")) or not specialist_outlets):
             continue
+        if category == "world" and is_environment_topic(s.get("topic")):
+            continue
         if len(outlets) >= 2:
             s["item_ids"] = ids
             s["category"] = category
@@ -918,15 +920,17 @@ def cmd_run(args):
     stories = []
     category_results = {}
     for category in categories:
+        category_idx = used_index(state)
         if category == "environment":
-            candidates = [i for i in items if not is_trends(i["source"]) and i["source"] != "Google News"]
+            candidates = [i for i in items if not is_trends(i["source"]) and i["source"] != "Google News"
+                          and not is_used(i, category_idx)]
             specialist_count = sum(1 for i in candidates if is_environment_source(i["source"]))
         else:
             candidates = [i for i in items if not is_trends(i["source"]) and i["source"] != "Google News"
-                          and not is_environment_source(i["source"])]
+                          and not is_environment_source(i["source"]) and not is_used(i, category_idx)]
             specialist_count = None
         try:
-            picked = pick_stories(items, state["seen"], args.count, used_index(state), category)
+            picked = pick_stories(items, state["seen"], args.count, category_idx, category)
             category_results[category] = {"candidates": len(candidates), "specialists": specialist_count,
                                           "selected": len(picked)}
             print(f"Selected {len(picked)} {category} stories from {len(candidates)} eligible headlines.")
