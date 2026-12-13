@@ -1,0 +1,81 @@
+name: Pakistan Education Reality & Skills Reform
+
+on:
+  push:
+    paths:
+      - 'education_agent.py'
+      - '.github/workflows/pakistan-education.yml'
+  schedule:
+    # Pakistan time (UTC+5): 9:11 AM daily.
+    - cron: '11 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Safe preview only (do not publish)'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blogger-publishing
+  cancel-in-progress: false
+
+jobs:
+  publish-pakistan-education:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out publisher and history
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Restore existing Blogger authorisation
+        env:
+          BLOGGER_TOKEN_JSON: \${{ secrets.BLOGGER_TOKEN_JSON }}
+        run: |
+          python - <<'PY'
+          import os
+          token = os.environ.get('BLOGGER_TOKEN_JSON', '').strip()
+          if not token:
+              raise SystemExit('Configured Blogger authorisation secret is missing.')
+          with open('token.json', 'w', encoding='utf-8') as f:
+              f.write(token)
+          PY
+      - name: Generate safe preview
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        env:
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: \${{ secrets.GROQ_API_KEY }}
+        run: python education_agent.py --dry-run
+      - name: Publish bilingual Pakistan education feature
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) || github.event_name == 'push'
+        env:
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: \${{ secrets.GROQ_API_KEY }}
+        run: python education_agent.py --publish
+      - name: Upload previews and image credits
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pakistan-education-preview
+          path: preview/pakistan-education/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Save education publishing history
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) || github.event_name == 'push'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add education_state.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update Pakistan education publishing history [skip ci]'
+            git push
+          fi
