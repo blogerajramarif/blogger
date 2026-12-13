@@ -137,11 +137,14 @@ def main():
     service = agent.blogger_service()
     listed, page_token = [], None
     while True:
-        page = service.posts().list(blogId=BLOG_ID, fetchBodies=True, maxResults=500, pageToken=page_token).execute()
+        page = service.posts().list(blogId=BLOG_ID, fetchBodies=True, status=["live","draft"], maxResults=500, pageToken=page_token).execute()
         listed.extend(page.get("items", []))
         page_token = page.get("nextPageToken")
         if not page_token:
             break
+    print("Blogger posts retrieved:", len(listed))
+    for item in listed[:30]:
+        print("POST INDEX:", item.get("id"), item.get("title"), item.get("url"))
     for lang, expected_url in POST_URLS.items():
         post = next((p for p in listed if (p.get("url") or "").rstrip("/") == expected_url.rstrip("/")), None)
         if post is None:
