@@ -5,10 +5,7 @@ from pathlib import Path
 import agent
 
 BLOG_ID = agent.BLOG_ID
-POST_URLS = {
-    "ur": "https://pakdestroyededucation.blogspot.com/2026/12/blog-post_161.html",
-    "en": "https://pakdestroyededucation.blogspot.com/2026/12/going-to-school-but-what-are-they.html",
-}
+POST_IDS = {"ur": "4487418761519825893", "en": "5754093309662331991"}
 API = "https://commons.wikimedia.org/w/api.php"
 CATEGORIES = [
     "Category:School children of Pakistan",
@@ -135,13 +132,11 @@ def main():
     for im in images:
         print("-", im["title"], "|", im["license"], "|", im["page"])
     service = agent.blogger_service()
-    for lang, expected_url in POST_URLS.items():
-        from urllib.parse import urlparse
-        path = urlparse(expected_url).path
+    for lang, post_id in POST_IDS.items():
         try:
-            post = service.posts().getByPath(blogId=BLOG_ID, path=path).execute()
+            post = service.posts().get(blogId=BLOG_ID, postId=post_id).execute()
         except Exception as exc:
-            print(f"POST NOT ACCESSIBLE ({lang}): {path}: {exc}")
+            print(f"POST NOT ACCESSIBLE ({lang}) id={post_id}: {exc}")
             continue
         updated = dict(post)
         updated["content"] = rebuild(post.get("content",""), images, lang)
