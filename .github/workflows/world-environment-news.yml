@@ -1,6 +1,10 @@
 name: World and Environment News
 
 on:
+  push:
+    paths:
+      - 'agent.py'
+      - '.github/workflows/world-environment-news.yml'
   schedule:
     - cron: '11 */4 * * *'
   workflow_dispatch:
@@ -19,7 +23,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-agent:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out publishing agent
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate Python syntax
+        run: python -m py_compile agent.py
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Smoke-test news category selection
+        run: |
+          python - <<'PY'
+          import agent
+
+          sample = [
+              {"id": 0, "source": "Mongabay", "title": "Climate change threatens forests", "link": "https://example.org/a"},
+              {"id": 1, "source": "BBC World", "title": "Climate policy response expands", "link": "https://example.org/b"},
+              {"id": 2, "source": "Al Jazeera", "title": "Climate impacts prompt new action", "link": "https://example.org/c"},
+              {"id": 3, "source": "Google News", "title": "Climate news roundup", "link": "https://news.google.com/example"},
+          ]
+          agent.gemini_json = lambda prompt, max_tokens=3000: {
+              "stories": [{"topic": "Climate change and forest protection", "topic_ur": "ماحولیاتی تبدیلی",
+                           "item_ids": [0, 1, 2, 3], "sensitive": False}]
+          }
+          state = {"seen": [], "used": []}
+          env = agent.pick_stories(sample, [], 1, agent.used_index(state), "environment")
+          assert len(env) == 1, "Environment category did not accept specialist + independent corroborating publishers"
+          assert 3 not in env[0]["item_ids"], "Google News aggregator was incorrectly accepted"
+          world = agent.pick_stories(sample, [], 1, agent.used_index(state), "world")
+          assert len(world) == 1, "World category did not select independent original publishers"
+          assert 0 not in world[0]["item_ids"], "Specialist environment source leaked into World News"
+          assert 3 not in world[0]["item_ids"], "Google News aggregator leaked into World News"
+          print("Category-selection smoke tests passed.")
+          PY
+
   publish-news:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -76,7 +121,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: world-environment-news-preview
-          path: preview/
+          path: |
+            preview/
+            reports/
           if-no-files-found: ignore
           retention-days: 7
 
