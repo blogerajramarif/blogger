@@ -1,0 +1,11 @@
+.env
+settings.env
+credentials.json
+token.json
+__pycache__/
+*.pyc
+preview/
+images/
+logs/
+reports/
+social_posts/
