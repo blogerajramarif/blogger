@@ -64,11 +64,11 @@ FEEDS = {
     "Google Trends IN": "https://trends.google.com/trending/rss?geo=IN",
 }
 
-# ---- Look: Google-style colours and fonts. Urdu is always Jameel Noori Nastaleeq (no Noto).
-PALETTE = [("#1967D2", "#E8F0FE"), ("#188038", "#E6F4EA"), ("#C5221F", "#FCE8E6"), ("#B06000", "#FEF7E0")]
-GBAR = "linear-gradient(90deg,#4285F4,#EA4335,#FBBC05,#34A853)"
-EN_HEAD = "'Google Sans',Outfit,Arial,sans-serif"
-EN_BODY = "Roboto,Arial,sans-serif"
+# ---- Look: restrained, Reuters-inspired editorial typography. Urdu keeps its dedicated Nastaleeq stack.
+PALETTE = [("#B5121B", "#F8ECEE")]
+GBAR = "#B5121B"
+EN_HEAD = "'Arial', 'Helvetica Neue', Helvetica, sans-serif"
+EN_BODY = "'Arial', 'Helvetica Neue', Helvetica, sans-serif"
 _extra_name = os.getenv("URDU_FONT_NAME", "").strip()      # the exact name your PC uses, from font_test.html
 URDU_FONT_URL = os.getenv("URDU_FONT_URL", "").strip()     # optional: your own hosted .woff2/.ttf file
 LOCAL_NAMES = (["Jameel Noori Nastaleeq", "JameelNooriNastaleeq", "Noori Nastaleeq", "Noori Nastaliq",
@@ -86,16 +86,15 @@ if URDU_FONT_URL:
     _face += ("@font-face{font-family:'UrduMain';src:" + ",".join("local('" + n + "')" for n in LOCAL_NAMES)
               + ",url('" + URDU_FONT_URL + "');font-display:swap;}")
 FONT_CSS = {
-    "en": ("<style>@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap');"
-           "@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&display=swap');"
-           "@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap');</style>"),
+    "en": ("<style>.gpost{font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;}"
+           ".gpost h2,.gpost h3{font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;}</style>"),
     "ur": ("<style>@import url('https://fonts.cdnfonts.com/css/jameel-noori-nastaleeq');" + _face
            + ".jameel, .jameel * {font-family:" + UR_FONT + " !important;}</style>"),
 }
-MOBILE_CSS = ("@media (max-width:600px){.gcard{padding:14px !important;border-radius:12px !important;font-size:16px !important;}"
+MOBILE_CSS = ("@media (max-width:600px){.gcard{padding:18px 16px !important;border-radius:4px !important;font-size:16px !important;}"
               ".gcard.jameel{font-size:18px !important;}"
-              ".gh{font-size:19px !important;padding:7px 12px !important;margin:22px 0 10px !important;}"
-              ".jameel .gh{font-size:22px !important;}.gq{font-size:17px !important;}.jameel .gq{font-size:20px !important;}}")
+              ".gh{font-size:20px !important;padding:0 0 9px !important;margin:30px 0 13px !important;}"
+              ".jameel .gh{font-size:23px !important;}.gq{font-size:17px !important;}.jameel .gq{font-size:20px !important;}}")
 FONT_CSS = {k: v.replace("</style>", MOBILE_CSS + "</style>") for k, v in FONT_CSS.items()}
 
 TXT = {
@@ -618,22 +617,22 @@ def build_html(a, links, lang, related, today):
     hsize = 27 if rtl else 23
     count = [0]
 
-    def h2(text):  # headings cycle blue, green, red, amber so the page is never black and white
-        c, tint = PALETTE[count[0] % len(PALETTE)]
+    def h2(text):
         count[0] += 1
-        return ('<h2 class="gh" style="font-family:%s;font-size:%dpx;font-weight:600;line-height:1.5;color:%s;background:%s;'
-                'border-%s:5px solid %s;border-radius:10px;padding:8px 14px;margin:30px 0 14px">%s</h2>'
-                % (head, hsize, c, tint, side, c, text))
+        return ('<h2 class="gh" style="font-family:%s;font-size:%dpx;font-weight:700;line-height:1.25;color:#202124;'
+                'background:transparent;border-bottom:2px solid #B5121B;border-radius:0;padding:0 0 10px;'
+                'margin:34px 0 16px;letter-spacing:-.25px">%s</h2>'
+                % (head, hsize, text))
 
     def host(u):
         return urlparse(u).netloc.replace("www.", "")
 
-    pill = ('<span style="display:inline-block;background:#E8F0FE;color:#1967D2;border-radius:999px;padding:3px 14px;'
-            'font-size:%dpx;font-family:%s">%s: %s</span>'
-            % (15 if rtl else 13, body_font, t["published"], fmt_date(today, lang)))
-    answer = ('<div style="background:#E8F0FE;border-%s:5px solid #4285F4;border-radius:10px;padding:14px 16px;margin:16px 0">'
-              '<div style="color:#1967D2;font-family:%s;font-size:%dpx;font-weight:600;margin-bottom:4px">%s</div>%s</div>'
-              % (side, head, hsize - 5, t["answer"], e(a["answer"])))
+    pill = ('<span style="display:inline-block;background:#F3F4F5;color:#555;border-radius:2px;padding:5px 9px;'
+            'font-size:%dpx;font-family:%s;font-weight:600;letter-spacing:.25px">%s: %s</span>'
+            % (15 if rtl else 12, body_font, t["published"], fmt_date(today, lang)))
+    answer = ('<div style="background:#F5F5F5;border-left:3px solid #B5121B;border-radius:0;padding:16px 18px;margin:20px 0">'
+              '<div style="color:#B5121B;font-family:%s;font-size:%dpx;font-weight:700;margin-bottom:7px">%s</div>%s</div>'
+              % (head, hsize - 5, t["answer"], e(a["answer"])))
     facts = ""
     if a["key_facts"]:
         lis = "".join('<li style="list-style:none;margin:8px 0"><span style="color:%s;font-size:13px">&#9679;</span> %s</li>'
@@ -663,12 +662,12 @@ def build_html(a, links, lang, related, today):
                        % (e(u, quote=True), e(n), e(host(u))) for n, u in links)
         src = ('<h3 style="font-family:%s;color:#5F6368;border-top:1px solid #dadce0;padding-top:12px;margin:30px 0 6px">%s</h3>'
                '<p style="margin:0 0 6px;color:#5F6368">%s</p>%s' % (head, t["sources"], t["by"], rows))
-    bar = '<div style="height:6px;border-radius:6px;background:%s;margin:0 0 16px"></div>' % GBAR
-    card = ('<div class="gcard %s" dir="%s" style="background:#fff;color:#202124;border:1px solid #dadce0;border-radius:16px;'
-            'padding:22px;box-sizing:border-box;max-width:100%%;overflow-wrap:anywhere;box-shadow:0 2px 12px rgba(60,64,67,.18);font-family:%s;font-size:%dpx;line-height:%s;text-align:%s">'
+    bar = '<div style="height:3px;background:%s;margin:0 0 20px"></div>' % GBAR
+    card = ('<div class="gcard %s" dir="%s" style="background:#fff;color:#242424;border:0;border-radius:2px;'
+            'padding:26px;box-sizing:border-box;max-width:100%%;overflow-wrap:anywhere;box-shadow:none;font-family:%s;font-size:%dpx;line-height:%s;text-align:%s">'
             % ("jameel" if rtl else "gpost", "rtl" if rtl else "ltr", body_font, 20 if rtl else 17,
-               "2.2" if rtl else "1.75", side))
-    photo = '<p style="text-align:center;margin:0 0 8px">&nbsp;</p>'  # blank first line: click here and Insert image
+               "2.2" if rtl else "1.78", side))
+    photo = ''  # no artificial blank line before the article
     out = (photo + FONT_CSS[lang] + card + bar + answer + '<p style="margin:0 0 10px">' + pill + "</p>"
            + facts + body + faq + rel + src + "</div>")
     if rtl:  # force the Urdu font on every element that has a style attribute
