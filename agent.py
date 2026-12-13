@@ -56,6 +56,12 @@ FEEDS = {
     "Al Jazeera": "https://www.aljazeera.com/xml/rss/all.xml",
     "The Guardian": "https://www.theguardian.com/world/rss",
     "The Guardian Environment": "https://www.theguardian.com/environment/rss",
+    "Inside Climate News": "https://insideclimatenews.org/feed/",
+    "Carbon Brief": "https://www.carbonbrief.org/feed",
+    "Mongabay": "https://news.mongabay.com/feed/",
+    "Grist": "https://grist.org/feed/",
+    "Yale Environment 360": "https://e360.yale.edu/feed.xml",
+    "NOAA": "https://www.noaa.gov/rss.xml",
     "NPR": "https://feeds.npr.org/1004/rss.xml",
     "Google News": "https://news.google.com/rss?hl=en&gl=US&ceid=US:en",
     "Google Trends US": "https://trends.google.com/trending/rss?geo=US",
@@ -266,18 +272,54 @@ def strip_html(t):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t or ""))).strip()
 
 
+def _feed_image(entry):
+    for key in ("media_content", "media_thumbnail"):
+        for media in entry.get(key, []) or []:
+            url = media.get("url", "")
+            if url.startswith(("https://", "http://")):
+                return url
+    for enclosure in entry.get("enclosures", []) or []:
+        url = enclosure.get("href") or enclosure.get("url", "")
+        if url.startswith(("https://", "http://")) and "image" in enclosure.get("type", ""):
+            return url
+    raw = entry.get("summary", "") or entry.get("description", "")
+    match = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', raw, re.I)
+    return html.unescape(match.group(1)) if match else ""
+
+
+ENVIRONMENT_SOURCES = {
+    "The Guardian Environment", "Inside Climate News", "Carbon Brief", "Mongabay",
+    "Grist", "Yale Environment 360", "NOAA"
+}
+
+
+def is_environment_source(source):
+    return source in ENVIRONMENT_SOURCES
+
+
+def is_environment_topic(topic):
+    terms = ("climate", "environment", "pollution", "conservation", "wildlife", "biodiversity",
+             "deforestation", "ocean", "plastic", "emission", "renewable", "ecosystem", "species",
+             "heatwave", "flood", "drought", "wildfire", "carbon", "forest", "nature", "water")
+    low = (topic or "").lower()
+    return any(term in low for term in terms)
+
+
 def fetch_items():
     items = []
     for name, url in FEEDS.items():
         try:
             feed = feedparser.parse(url, request_headers=UA)
-            for e in feed.entries[:15]:
+            for e in feed.entries[:20]:
+                link = e.get("link", "")
+                if not link.startswith(("https://", "http://")):
+                    continue
                 items.append({
-                    "id": len(items),
-                    "source": name,
+                    "id": len(items), "source": name,
                     "title": strip_html(e.get("title", "")),
-                    "summary": strip_html(e.get("summary", ""))[:400],
-                    "link": e.get("link", ""),
+                    "summary": strip_html(e.get("summary", ""))[:700],
+                    "link": link, "image_url": _feed_image(e),
+                    "published": e.get("published", e.get("updated", "")),
                 })
         except Exception as ex:
             print(f"  ! feed failed: {name}: {ex}")
@@ -344,19 +386,28 @@ def mark_used(state, story, items, idx=None):
     save_state(state)
 
 
-def pick_stories(items, seen, count, idx):
-    fresh = {i["id"] for i in items if not is_used(i, idx)}
+def pick_stories(items, seen, count, idx, category="world"):
+    fresh = {i["id"] for i in items if not is_used(i, idx)
+             and ((is_environment_source(i["source"])) if category == "environment"
+                  else (not is_environment_source(i["source"]) and not is_trends(i["source"])))}
     if not fresh:
         return []
     listing = "\n".join(f"[{i['id']}] ({i['source']}) {i['title']}" for i in items if i["id"] in fresh)
-    prompt = f"""Below are headlines from international news feeds and Google Trends.
-Pick up to {count} stories that are genuinely viral / in the spotlight worldwide right now.
+    if category == "environment":
+        brief = "Choose environmental journalism only: climate change, extreme weather, pollution, conservation, wildlife, biodiversity, oceans, forests, energy transition, water or environmental policy. Do not select general crime, politics or celebrity stories unless the environmental issue is central."
+    else:
+        brief = "Choose international world news only: diplomacy, politics, business, society, science, major events and public affairs. Do not choose environment-led stories; those belong in the separate Environment stream."
+    prompt = f"""You are selecting {category.upper()} news stories for a two-language international news desk.
+{brief}
+Pick up to {count} current, substantial stories.
 Rules:
-- Include the ids of ALL headlines about the same story. A story needs at least 2 DIFFERENT news outlets (Google Trends entries show popularity but do not count as an outlet).
+- Each story MUST be supported by at least 2 DIFFERENT independent original publishers in the supplied headlines.
+- Never count Google News, Google Trends, aggregators, or press-release mirrors as an independent publisher.
+- Include ids of all supplied headlines that cover the same event, but use only relevant category sources.
 - Skip anything already done: {json.dumps(seen[-60:], ensure_ascii=False)}
 - "sensitive": true for war, terror, deaths, disasters, crime against people, politics-heavy or unverified claims.
-- "topic_ur": the topic name as Urdu readers would search for it.
-Return ONLY a JSON object: {{"stories": [{{"topic": "short neutral topic name", "topic_ur": "...", "item_ids": [ids], "sensitive": true or false}}]}}
+- "topic_ur": natural Urdu topic name.
+Return ONLY JSON: {{"stories":[{{"topic":"short neutral topic name","topic_ur":"...","item_ids":[ids],"sensitive":true}}]}}
 
 HEADLINES:
 {listing}"""
@@ -369,10 +420,13 @@ HEADLINES:
             continue
         ids = [i for i in s.get("item_ids", []) if isinstance(i, int) and i in fresh]
         outlets = {items[i]["source"] for i in ids if not is_trends(items[i]["source"])}
+        if category == "environment" and not is_environment_topic(s.get("topic")):
+            continue
         if len(outlets) >= 2:
             s["item_ids"] = ids
+            s["category"] = category
             s["sensitive"] = bool(s.get("sensitive"))
-            if any(is_used(items[i], idx) for i in ids):  # same event as a story already accepted in this run
+            if any(is_used(items[i], idx) for i in ids):
                 continue
             good.append(s)
             for i in ids:
@@ -486,10 +540,14 @@ def normalize_article(art, topic):
 
 
 def article_prompt(story, items, kw, extra=""):
-    src = [items[i] for i in story["item_ids"]]
-    material = "\n".join(f"- ({s['source']}) {s['title']} :: {s['summary']}" for s in src)
+    src = story.get("evidence") or [items[i] for i in story["item_ids"]]
+    material = "\n".join(
+        f"- ({s['source']}) {s.get('title', '')} | Original URL: {s.get('url', s.get('link', ''))}\n"
+        f"Verified page text: {s.get('text', s.get('summary', ''))[:4500]}"
+        for s in src
+    )
     dumps = lambda x: json.dumps(x, ensure_ascii=False)
-    return f"""You are a careful news blogger. Write ORIGINAL posts about this story using ONLY facts in the source notes. The posts must be easy for Google and for AI answer engines (ChatGPT, Gemini, Google AI answers) to understand and quote.
+    return f"""You are a careful news blogger. Write ORIGINAL posts about this story using ONLY facts in the retrieved original publisher pages below. The posts must be easy for Google and for AI answer engines (ChatGPT, Gemini, Google AI answers) to understand and quote.
 Topic: {story['topic']}
 Today: {datetime.date.today().isoformat()}
 Source notes:
@@ -503,7 +561,7 @@ Search data (real queries people type; use naturally, never stuff):
 - Urdu questions: {dumps(kw['q_ur'])}
 
 Rules for EACH language (the Urdu must be natural, native Urdu, not a word-for-word translation):
-- Own words; never copy sentences. No invented quotes, numbers or details. If something is unknown say "reports say" or "details are still emerging".
+- Own words; never copy sentences. No invented quotes, numbers, dates, locations, names, statistics or details. Every factual claim must be supported by the retrieved publisher-page text. If sources disagree or evidence is insufficient, explicitly qualify it.
 - keyword: ONE main search phrase (2-4 words) that people would type, in that language.
 - title: under 60 characters and contains the keyword.
 - answer: 35-55 words that directly answer "what happened and why is it in the news?" and make sense on their own. The FIRST sentence must contain the keyword (Google often shows the opening text as the search snippet).
@@ -551,13 +609,87 @@ def related_posts(state, a, lang, limit=3):
 # ---------------------------------------------------------------- SEO + GEO score
 def source_links(story, items):
     seen, out = set(), []
-    for i in story["item_ids"]:
-        it = items[i]
-        if is_trends(it["source"]) or it["source"] in seen or not it["link"].startswith("http"):
-            continue
-        seen.add(it["source"])
-        out.append((it["source"], it["link"]))
+    evidence = story.get("evidence") or []
+    for src in evidence:
+        host = urlparse(src.get("url", "")).netloc.lower().removeprefix("www.")
+        if host and host not in seen:
+            seen.add(host)
+            out.append((src.get("source", host), src["url"]))
     return out
+
+
+def _meta_value(page, key, attr="property"):
+    match = re.search(r'<meta\b[^>]*\b' + attr + r'=["\']' + re.escape(key) +
+                      r'["\'][^>]*\bcontent=["\']([^"\']+)["\']', page, re.I)
+    if not match:
+        match = re.search(r'<meta\b[^>]*\bcontent=["\']([^"\']+)["\'][^>]*\b' +
+                          attr + r'=["\']' + re.escape(key) + r'["\']', page, re.I)
+    return html.unescape(match.group(1)).strip() if match else ""
+
+
+def verify_story_sources(story, items):
+    """Resolve publisher URLs, retrieve original pages, extract evidence and a publisher image."""
+    evidence, seen_hosts = [], set()
+    for item_id in story["item_ids"]:
+        item = items[item_id]
+        if is_trends(item["source"]):
+            continue
+        try:
+            response = requests.get(item["link"], headers=UA, timeout=18, allow_redirects=True)
+            if response.status_code != 200 or "text/html" not in response.headers.get("content-type", "").lower():
+                continue
+            page = response.text[:1_500_000]
+            final_url = response.url
+            canonical = re.search(r'<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', page, re.I)
+            canonical_url = html.unescape(canonical.group(1)) if canonical else final_url
+            host = urlparse(canonical_url).netloc.lower().removeprefix("www.")
+            if not host or host.endswith("google.com") or host in seen_hosts:
+                continue
+            title = _meta_value(page, "og:title") or _meta_value(page, "twitter:title", "name")
+            description = _meta_value(page, "og:description") or _meta_value(page, "description", "name")
+            paragraphs = re.findall(r'<p\b[^>]*>(.*?)</p>', page, re.I | re.S)
+            text = " ".join(strip_html(p) for p in paragraphs)
+            text = re.sub(r"\s+", " ", text).strip()[:6000]
+            if len(text) < 180:
+                text = (title + ". " + description).strip()
+            if len(text) < 100:
+                continue
+            image_url = (item.get("image_url") or _meta_value(page, "og:image")
+                         or _meta_value(page, "twitter:image", "name"))
+            if image_url.startswith("//"):
+                image_url = "https:" + image_url
+            if image_url and not image_url.startswith(("https://", "http://")):
+                image_url = requests.compat.urljoin(canonical_url, image_url)
+            seen_hosts.add(host)
+            evidence.append({"source": item["source"], "url": canonical_url, "title": title or item["title"],
+                             "text": text, "image_url": image_url})
+        except requests.RequestException as ex:
+            print(f"  ! source unavailable ({item['source']}): {ex}")
+    if len(evidence) < 2:
+        return [], ""
+    image = next((x["image_url"] for x in evidence if x.get("image_url")), "")
+    return evidence, image
+
+
+def fact_check_article(art, story):
+    """Independent second-pass consistency check against retrieved source-page evidence."""
+    evidence = [{"source": x["source"], "url": x["url"], "text": x["text"][:4500]}
+                for x in story.get("evidence", [])]
+    prompt = (
+        "Act as a strict newsroom fact-check editor. Compare both language drafts ONLY against the supplied "
+        "original publisher-page evidence. Do not use outside knowledge. Check names, dates, places, numbers, "
+        "quotes, causal claims and whether each factual statement is supported. Treat unsupported specifics "
+        "as errors. Return JSON only: {approved:boolean, issues:[short precise issues]}. "
+        "Approve only if both drafts contain no material unsupported or contradicted factual claims.\n"
+        "SOURCE EVIDENCE:\n" + json.dumps(evidence, ensure_ascii=False) +
+        "\nDRAFTS:\n" + json.dumps(art, ensure_ascii=False)
+    )
+    result = gemini_json(prompt, 3000)
+    if not isinstance(result, dict):
+        return False, ["Fact-check did not return a valid decision."]
+    approved = result.get("approved") is True
+    issues = result.get("issues", [])
+    return approved, [str(x) for x in issues][:12]
 
 
 def score_post(a, links, pool, n_related):
@@ -607,7 +739,7 @@ def fmt_date(d, lang):
     return d.strftime("%B %d, %Y").replace(" 0", " ")
 
 
-def build_html(a, links, lang, related, today):
+def build_html(a, links, lang, related, today, image_url="", image_credit=""):
     t, e = TXT[lang], html.escape
     rtl = lang == "ur"
     side = "right" if rtl else "left"
@@ -667,8 +799,17 @@ def build_html(a, links, lang, related, today):
             'padding:26px;box-sizing:border-box;max-width:100%%;overflow-wrap:anywhere;box-shadow:none;font-family:%s;font-size:%dpx;line-height:%s;text-align:%s">'
             % ("jameel" if rtl else "gpost", "rtl" if rtl else "ltr", body_font, 20 if rtl else 17,
                "2.2" if rtl else "1.78", side))
-    photo = ''  # no artificial blank line before the article
-    out = (photo + FONT_CSS[lang] + card + bar + answer + '<p style="margin:0 0 10px">' + pill + "</p>"
+    photo = ""
+    if image_url:
+        safe_image = html.escape(image_url, quote=True)
+        credit = html.escape(image_credit or "Source publisher")
+        alt = html.escape(a.get("image_alt") or a["title"], quote=True)
+        photo = ('<figure style="margin:0 0 22px;padding:0">'
+                 '<img src="' + safe_image + '" alt="' + alt + '" loading="lazy" '
+                 'style="display:block;width:100%;height:auto;max-height:480px;object-fit:cover">'
+                 '<figcaption style="margin-top:7px;color:#666;font-size:12px">Image: ' + credit + '</figcaption>'
+                 '</figure>')
+    out = (FONT_CSS[lang] + card + bar + photo + answer + '<p style="margin:0 0 10px">' + pill + "</p>"
            + facts + body + faq + rel + src + "</div>")
     if rtl:  # force the Urdu font on every element that has a style attribute
         out = re.sub(r'<(div|p|li|ul|h2|h3|span|a)\b([^>]*?)\sstyle="',
@@ -712,8 +853,13 @@ def cmd_run(args):
     items = fetch_items()
     if not items:
         sys.exit("No headlines fetched. Check your internet connection.")
+    categories = ("world", "environment") if args.category == "both" else (args.category,)
+    stories = []
     try:
-        stories = pick_stories(items, state["seen"], args.count, used_index(state))
+        for category in categories:
+            picked = pick_stories(items, state["seen"], args.count, used_index(state), category)
+            print(f"Selected {len(picked)} {category} stories.")
+            stories.extend(picked)
     except QuotaExhausted:
         sys.exit("AI free limit reached. Try again later (limits reset daily).")
     idx = used_index(state)  # fresh copy: picking above only reserved stories inside this run
@@ -730,14 +876,35 @@ def cmd_run(args):
     report = []
 
     for n, story in enumerate(stories, 1):
-        print(f"\n[{n}] {story['topic']}  (sensitive={story['sensitive']})")
-        time.sleep(6)  # stay under free per-minute limits
-        kw = research_keywords(story, items)
-        print(f"  keywords: {len(kw['en'])} EN + {len(kw['ur'])} UR suggestions, "
-              f"{len(kw['q_en']) + len(kw['q_ur'])} questions")
+        print(f"\n[{n}] [{story.get('category', 'world').upper()}] {story['topic']}  (sensitive={story['sensitive']})")
+        time.sleep(6)
+        story["evidence"], image_url = verify_story_sources(story, items)
+        if len(story["evidence"]) < 2:
+            msg = "Skipped: fewer than two accessible, independent original publisher pages."
+            print("  ! " + msg)
+            report.append(f"[{story['category']}] {story['topic']} — {msg}")
+            continue
+        if not image_url:
+            msg = "Skipped: no usable publisher image was found; no image-free article will be posted."
+            print("  ! " + msg)
+            report.append(f"[{story['category']}] {story['topic']} — {msg}")
+            continue
         links = source_links(story, items)
+        kw = research_keywords(story, items)
+        print(f"  verified original publishers: {len(story['evidence'])}; image: available")
+        print(f"  keywords: {len(kw['en'])} EN + {len(kw['ur'])} UR suggestions")
         try:
             art = write_article(story, items, kw)
+            approved, issues = fact_check_article(art, story)
+            if not approved:
+                print("  ! fact-check rejected first draft; requesting correction...")
+                correction = "\nSTRICT FACT-CHECK CORRECTIONS REQUIRED: " + json.dumps(issues, ensure_ascii=False)
+                time.sleep(6)
+                art = write_article(story, items, kw, correction)
+                approved, issues = fact_check_article(art, story)
+            if not approved:
+                raise ValueError("Fact-check failed after correction: " + "; ".join(issues))
+            print("  fact-check: PASSED against retrieved original publisher pages")
             res = evaluate(art, links, state)
             if SEO_AUTOFIX and min(res["en"]["score"], res["ur"]["score"]) < MIN_SCORE:
                 extra = ("\nYour previous draft scored low. Fix EVERY problem below and return the full improved JSON.\n"
@@ -759,9 +926,8 @@ def cmd_run(args):
             print("  ! AI free limit reached. Stopping for now; finished stories are already saved.")
             break
         except Exception as ex:
-            print(f"  ! writing failed, skipping (will not retry this story): {ex}")
-            if not args.dry_run:
-                mark_used(state, story, items, idx)
+            print(f"  ! writing or fact-check failed; story remains eligible for a later retry: {ex}")
+            report.append(f"[{story.get('category', 'world')}] {story['topic']} — NOT PUBLISHED: {ex}")
             continue
 
         print(f"  score: EN {res['en']['score']}/100, UR {res['ur']['score']}/100")
@@ -777,8 +943,11 @@ def cmd_run(args):
             img_path = generate_image(story["topic"], images_dir / f"{slug}.png")
         html_by = {}
         for lang in ("en", "ur"):
-            html_by[lang] = build_html(art[lang], links, lang, res[lang]["related"], today)
-        report.append("[%s]  EN %d/100 | UR %d/100" % (story["topic"], res["en"]["score"], res["ur"]["score"]))
+            html_by[lang] = build_html(art[lang], links, lang, res[lang]["related"], today,
+                                       image_url, story["evidence"][0]["source"])
+        report.append("[%s | %s]  EN %d/100 | UR %d/100 | FACT-CHECK PASSED | IMAGE EMBEDDED" %
+                      (story.get("category", "world").upper(), story["topic"],
+                       res["en"]["score"], res["ur"]["score"]))
         for lang in ("en", "ur"):
             for msg, _ in res[lang]["fixes"]:
                 report.append("  %s still weak: %s" % (lang.upper(), msg))
@@ -1150,7 +1319,9 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("auth")
     r = sub.add_parser("run")
-    r.add_argument("--count", type=int, default=3)
+    r.add_argument("--count", type=int, default=1, help="stories per selected category")
+    r.add_argument("--category", choices=("world", "environment", "both"), default="both",
+                   help="run World News, Environment News, or both independent streams")
     r.add_argument("--publish", action="store_true")
     r.add_argument("--dry-run", action="store_true")
     sub.add_parser("link")
