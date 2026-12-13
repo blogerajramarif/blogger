@@ -32,6 +32,9 @@ jobs:
           python-version: '3.12'
           cache: pip
 
+      - name: Validate publishing agent syntax
+        run: python -m py_compile agent.py
+
       - name: Install dependencies
         run: pip install -r requirements.txt
 
