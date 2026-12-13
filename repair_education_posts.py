@@ -16,7 +16,7 @@ CATEGORIES = [
     "Category:Education in Pakistan",
 ]
 GOOD = re.compile(r"(classroom|school|student|children|girls|teacher|education|computer lab|studying|training|library)", re.I)
-BAD = re.compile(r"(logo|coat of arms|map|chart|graph|university logo|college logo|\.pdf$|construction|faculty block|duchess|duke|royal tour|books gift)", re.I)
+BAD = re.compile(r"(logo|coat of arms|map|chart|graph|university logo|college logo|\.pdf$|construction|faculty block|duchess|duke|royal tour|gift)", re.I)
 
 def strip_tags(value):
     return html.unescape(re.sub(r"<[^>]+>", "", value or "")).strip()
@@ -137,7 +137,7 @@ def main():
     service = agent.blogger_service()
     listed, page_token = [], None
     while True:
-        page = service.posts().list(blogId=BLOG_ID, fetchBodies=True, status=["live","draft"], maxResults=500, pageToken=page_token).execute()
+        page = service.posts().list(blogId=BLOG_ID, fetchBodies=True, status=["LIVE","DRAFT"], maxResults=500, pageToken=page_token).execute()
         listed.extend(page.get("items", []))
         page_token = page.get("nextPageToken")
         if not page_token:
