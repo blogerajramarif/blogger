@@ -135,20 +135,13 @@ def main():
     for im in images:
         print("-", im["title"], "|", im["license"], "|", im["page"])
     service = agent.blogger_service()
-    listed, page_token = [], None
-    while True:
-        page = service.posts().list(blogId=BLOG_ID, fetchBodies=True, status=["LIVE","DRAFT"], maxResults=500, pageToken=page_token).execute()
-        listed.extend(page.get("items", []))
-        page_token = page.get("nextPageToken")
-        if not page_token:
-            break
-    print("Blogger posts retrieved:", len(listed))
-    for item in listed[:30]:
-        print("POST INDEX:", item.get("id"), item.get("title"), item.get("url"))
     for lang, expected_url in POST_URLS.items():
-        post = next((p for p in listed if (p.get("url") or "").rstrip("/") == expected_url.rstrip("/")), None)
-        if post is None:
-            raise RuntimeError(f"Could not locate the published {lang} post by its saved public URL: {expected_url}")
+        from urllib.parse import urlparse
+        path = urlparse(expected_url).path
+        try:
+            post = service.posts().getByPath(blogId=BLOG_ID, path=path).execute()
+        except Exception as exc:
+            raise RuntimeError(f"Could not retrieve the published {lang} post by Blogger path {path}: {exc}") from exc
         updated = dict(post)
         updated["content"] = rebuild(post.get("content",""), images, lang)
         result = service.posts().update(blogId=BLOG_ID, postId=post_id, body=updated).execute()
