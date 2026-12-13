@@ -686,14 +686,18 @@ def verify_story_sources(story, items):
                 item.get("image_url", ""),
             ]
             image_candidates = [x for x in image_candidates if x]
-            image_url = image_candidates[0] if image_candidates else ""
-            if image_url.startswith("//"):
-                image_url = "https:" + image_url
-            if image_url and not image_url.startswith(("https://", "http://")):
-                image_url = requests.compat.urljoin(canonical_url, image_url)
+            normalized_images = []
+            for candidate_url in image_candidates:
+                if candidate_url.startswith("//"):
+                    candidate_url = "https:" + candidate_url
+                if not candidate_url.startswith(("https://", "http://")):
+                    candidate_url = requests.compat.urljoin(canonical_url, candidate_url)
+                if candidate_url not in normalized_images:
+                    normalized_images.append(candidate_url)
             seen_hosts.add(host)
             evidence.append({"source": item["source"], "url": canonical_url, "title": title or item["title"],
-                             "text": text, "image_url": image_url})
+                             "text": text, "image_url": normalized_images[0] if normalized_images else "",
+                             "image_urls": normalized_images})
         except requests.RequestException as ex:
             print(f"  ! source unavailable ({item['source']}): {ex}")
     if len(evidence) < 2:
@@ -702,24 +706,27 @@ def verify_story_sources(story, items):
     # Try higher-resolution-looking publisher images before known thumbnail variants.
     image_candidates = []
     for candidate in evidence:
-        candidate_url = candidate.get("image_url", "")
-        if candidate_url.startswith(("https://", "http://")):
-            low = candidate_url.lower()
-            is_thumbnail = bool(re.search(r"/(?:120|160|240|320|360|480)/|(?:width|w)=(?:120|160|240|320|360|480)(?:&|$)", low))
-            image_candidates.append((is_thumbnail, candidate))
-    image_candidates.sort(key=lambda pair: pair[0])
-    for _, candidate in image_candidates:
-        candidate_url = candidate["image_url"]
+        for candidate_url in candidate.get("image_urls", [candidate.get("image_url", "")]):
+            if candidate_url.startswith(("https://", "http://")):
+                low = candidate_url.lower()
+                is_thumbnail = bool(re.search(r"/(?:120|160|240|320|360|480)/|(?:width|w)=(?:120|160|240|320|360|480)(?:&|$)", low))
+                image_candidates.append((is_thumbnail, candidate, candidate_url))
+    image_candidates.sort(key=lambda item: item[0])
+    checked_urls = set()
+    for _, candidate, candidate_url in image_candidates:
+        if candidate_url in checked_urls:
+            continue
+        checked_urls.add(candidate_url)
         try:
             check = requests.get(candidate_url, headers=UA, timeout=12, stream=True)
             image_ok = check.status_code == 200 and check.headers.get("content-type", "").lower().startswith("image/")
             check.close()
             if image_ok:
-                image_record = candidate
+                image_record = {**candidate, "selected_image_url": candidate_url}
                 break
         except requests.RequestException:
             continue
-    image = image_record.get("image_url", "")
+    image = image_record.get("selected_image_url", "")
     return evidence, image, image_record.get("source", "")
 
 
@@ -1112,8 +1119,10 @@ def cmd_run(args):
     for category in categories:
         result = category_results[category]
         report.append(f"  {category.upper()}: {result['selected']} selected; {generated_by_category.get(category, 0)} complete bilingual article pair(s) prepared from {result['candidates']} eligible headlines.")
+    total_prepared = sum(generated_by_category.values())
+    report.append(f"RUN STATUS: completed; {total_prepared} complete bilingual article pair(s) prepared.")
     report.append("FACT-CHECK NOTE: automated AI consistency review against retrieved publisher-page text; not independent human fact-checking.")
-    report.append("IMAGE NOTE: publisher-hosted image URL embedded in HTML; display/hotlink behavior depends on the publisher.")
+    report.append("IMAGE NOTE: publisher-hosted image URL embedded in HTML; higher-resolution metadata is preferred, with RSS image fallback; display/hotlink behavior depends on the publisher.")
     write_report((preview if args.dry_run else BASE / "reports") / (today.isoformat() + ".txt"), report)
     if args.dry_run:
         print("\nDRY RUN finished. Files are in the 'preview' folder and NOTHING was sent to Blogger.\n"
