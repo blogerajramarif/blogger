@@ -1,0 +1,174 @@
+{
+  "seen": [
+    "Gadi Eisenkot becomes new prime minister of Israel",
+    "Death of internet-famous monkey Punch in Japan",
+    "Buyer of Princess Diana's 'revenge dress' revealed",
+    "Milwaukee mosque attack",
+    "Milwaukee mosque attack",
+    "Princess Diana revenge dress",
+    "Israel new prime minister",
+    "Serbian explosives factory blast",
+    "Milwaukee mosque attack",
+    "Eritrea visa ban dispute"
+  ],
+  "pairs": [
+    {
+      "en": "8046760420132682158",
+      "ur": "276316421932004739",
+      "linked": false
+    },
+    {
+      "en": "7361151494184077234",
+      "ur": "4235735375575889673",
+      "linked": false
+    },
+    {
+      "en": "1917308135636397298",
+      "ur": "7521935627734962435",
+      "linked": false
+    },
+    {
+      "en": "3617465577565013129",
+      "ur": "7694094636799752111",
+      "linked": false
+    },
+    {
+      "en": "6607736383437885763",
+      "ur": "7775087349309415164",
+      "linked": false,
+      "topic": "Milwaukee mosque attack",
+      "slug": "Milwaukee-mosque-attack",
+      "kw_en": [
+        "Milwaukee mosque attack"
+      ],
+      "kw_ur": [
+        "ملووکی مسجد پر حملہ"
+      ],
+      "social": {
+        "en": [
+          "A tragic Milwaukee mosque attack leaves one dead and a community shaken. #Milwaukee #IslamicCenter [LINK]",
+          "The Milwaukee mosque attack has shocked the city, with a 19‑year‑old suspect wearing a swastika‑adorned body armour being shot dead after killing one person and wounding another. The incident underscores the rising threat of targeted violence against Muslim communities. Learn more about the response and ongoing investigations. [LINK]"
+        ],
+        "ur": [
+          "ملووکی مسجد پر حملہ نے شہر کو صدمے میں ڈالا۔ #ملووکی #اسلامی_مرکز [LINK]",
+          "ملووکی مسجد پر حملہ نے شہر کو صدمے میں ڈالا، 19 سالہ مجرم جس نے سوئسٹیکا سے لیس جسمانی آرمور پہنا، ایک شخص کو قتل کر کے زخمی کیا۔ یہ واقعہ مسلم برادری پر ہدف بننے والے تشدد کے بڑھتے ہوئے خطرے کو اجاگر کرتا ہے۔ مزید تفصیلات کے لیے یہاں کلک کریں۔ [LINK]"
+        ]
+      }
+    },
+    {
+      "en": "611907504384058822",
+      "ur": "6139355197780404006",
+      "linked": false,
+      "topic": "Princess Diana revenge dress",
+      "slug": "Princess-Diana-revenge-dress",
+      "kw_en": [
+        "princess diana revenge dress"
+      ],
+      "kw_ur": [
+        "شہزادی ڈائنا کا ریوینج ڈریس"
+      ],
+      "social": {
+        "en": [
+          "The buyer of Princess Diana's record-breaking 'revenge dress' has been revealed as a fashion museum in Chile. [LINK]",
+          "Princess Diana's famous revenge dress recently shattered auction records in New York. Now, the buyer has been revealed as Chile's Museo de la Moda, with plans to display it in Paris next summer. [LINK]"
+        ],
+        "ur": [
+          "شہزادی ڈائنا کا مشہور ریوینج ڈریس چلی کے فیشن میوزیم نے ریکارڈ قیمت پر خرید لیا۔ [LINK]",
+          "نیویارک میں کروڑوں ڈالر کے ریکارڈ نرخ پر فروخت ہونے والے شہزادی ڈائنا کے ریوینج ڈریس کا خریدار سامنے آگیا ہے۔ چلی کا عجائب گھر اسے اگلے موسم گرما میں پیرس میں نمائش کے لیے پیش کرے گا۔ [LINK]"
+        ]
+      }
+    },
+    {
+      "en": "5333143987899115828",
+      "ur": "875700491771580869",
+      "linked": false,
+      "topic": "Israel new prime minister",
+      "slug": "Israel-new-prime-minister",
+      "kw_en": [
+        "Israel new prime minister"
+      ],
+      "kw_ur": [
+        "اسرائیل کا نیا وزیر اعظم"
+      ],
+      "social": {
+        "en": [
+          "Israel's new PM Gadi Eisenkot takes office amid political drama. #Israel #Eisenkot [LINK]",
+          "Israel has just elected a new prime minister, Gadi Eisenkot, after a coalition ousted long‑time leader Benjamin Netanyahu. The move has sparked intense political debate and international attention, especially from the United States. Find out what this means for the region and global politics. [LINK]"
+        ],
+        "ur": [
+          "اسرائیل کے نئے وزیر اعظم گادی ایزنکوت کا عہدہ سنبھالنا سیاسی ڈرامہ لایا۔ #اسرائیل #ایزنکوت [LINK]",
+          "اسرائیل نے حال ہی میں گادی ایزنکوت کو وزیر اعظم منتخب کیا، جب بنیامین نیتانیائی کو ہٹایا گیا۔ اس فیصلے نے شدید سیاسی بحث اور عالمی توجہ کو جنم دیا، خاص طور پر امریکہ سے۔ یہ تبدیلی خطے اور عالمی سیاست پر کیا اثر ڈالے گی، جانیں۔ [LINK]"
+        ]
+      }
+    },
+    {
+      "en": "269467690785101743",
+      "ur": "5174240201143505901",
+      "linked": false,
+      "topic": "Serbian explosives factory blast",
+      "slug": "Serbian-explosives-factory-blast",
+      "kw_en": [
+        "Serbian explosives factory blast"
+      ],
+      "kw_ur": [
+        "سرائبی ہتھیار کار فیکٹری دھماکہ"
+      ],
+      "social": {
+        "en": [
+          "Massive blast at Serbian explosives factory kills 7 and injures over 1,300. #Serbia #Disaster [LINK]",
+          "A catastrophic blast at a Serbian explosives factory near Belgrade has killed at least seven people and injured more than 1,300. The explosion damaged nearby houses and forced evacuations. Learn more about the incident and its impact. [LINK]"
+        ],
+        "ur": [
+          "سرائبی ہتھیار کار فیکٹری میں دھماکہ، 7 ہلاک اور 1,300 زخمی۔ #سرائبی #دھماکہ [LINK]",
+          "سرائبی ہتھیار کار فیکٹری میں ایک تباہ کن دھماکہ نے کم از کم سات افراد کو ہلاک کیا اور 1,300 سے زیادہ زخمی ہوئے۔ اس واقعے نے قریبی گھروں کو نقصان پہنچایا اور ہٹانے کا حکم دیا گیا۔ مزید تفصیلات کے لیے یہاں کلک کریں۔ [LINK]"
+        ]
+      }
+    },
+    {
+      "en": "1986479445083496343",
+      "ur": "6420814766926119385",
+      "linked": false,
+      "topic": "Milwaukee mosque attack",
+      "slug": "Milwaukee-mosque-attack",
+      "kw_en": [
+        "milwaukee mosque attack"
+      ],
+      "kw_ur": [
+        "ملواکی مسجد حملہ"
+      ],
+      "social": {
+        "en": [
+          "Two dead, including a volunteer and the gunman, in a targeted Milwaukee mosque attack. Details on the investigation: [LINK] #Milwaukee #BreakingNews",
+          "A 19-year-old gunman wearing body armour with a swastika launched a targeted attack at the Milwaukee Islamic Dawah Center, killing a mosque volunteer. The suspect was fatally shot by an armed bystander at the scene. [LINK]"
+        ],
+        "ur": [
+          "ملواکی کے اسلامک سینٹر میں فائرنگ، مسجد کے رضاکار سمیت حملہ آور ہلاک۔ واقعے کی تفصیلات: [LINK] #Milwaukee #News",
+          "ملواکی کے اسلامک دعوہ سینٹر میں ایک 19 سالہ حملہ آور نے فائرنگ کر کے مسجد کے رضاکار کو شہید کر دیا، جس کے بعد ایک مسلح شخص کی جوابی فائرنگ سے حملہ آور مارا گیا۔ [LINK]"
+        ]
+      }
+    },
+    {
+      "en": "3591844852747860015",
+      "ur": "6157404323791870395",
+      "linked": false,
+      "topic": "Eritrea visa ban dispute",
+      "slug": "Eritrea-visa-ban-dispute",
+      "kw_en": [
+        "Eritrea visa ban"
+      ],
+      "kw_ur": [
+        "ایریٹریا ویزا پابندی"
+      ],
+      "social": {
+        "en": [
+          "The UK has introduced an unprecedented visa ban on all Eritrean visitors over rejected asylum returns, prompting threats of reciprocal measures. #Eritrea #UKVisa [LINK]",
+          "The UK Home Office has halted visas for all Eritrean nationals after Eritrea refused to accept rejected asylum seekers and criminals. Eritrea has condemned the move, denying forced returns and warning of reciprocal actions against the UK. Read the full details here: [LINK]"
+        ],
+        "ur": [
+          "برطانیہ نے مسترد شدہ پناہ گزینوں کی واپسی کے تنازع پر ایریٹریا کے تمام شہریوں پر ویزا پابندی لگا دی، جس پر ایریٹریا نے جوابی اقدامات کی دھمکی دی ہے۔ #Eritrea #UKVisa [LINK]",
+          "برطانوی ہوم آفس نے ایریٹریا کی جانب سے مسترد شدہ پناہ گزینوں اور مجرموں کو واپس لینے سے انکار پر تمام ایریٹریائی باشندوں کے ویزے معطل کر دیے ہیں۔ ایریٹریا نے جبری واپسی کو مسترد کرتے ہوئے برطانیہ کو جوابی اقدامات سے خبردار کیا ہے۔ مکمل تفصیلات یہاں پڑھیں: [LINK]"
+        ]
+      }
+    }
+  ]
+}
