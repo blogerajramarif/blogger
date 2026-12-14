@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Repair the live Urdu typography and force a visible editorial cover plus five photos."""
+# REPAIR-EDUCATION-VISUALS: trigger live Blogger repair.
 import json,re,html,requests
 from pathlib import Path
 import agent
