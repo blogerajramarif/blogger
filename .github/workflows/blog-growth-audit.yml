@@ -12,7 +12,7 @@ concurrency:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,13 +35,15 @@ jobs:
           with open('token.json', 'w', encoding='utf-8') as f:
               f.write(token)
           PY
+      - name: Run growth engine tests
+        run: |
+          python -m py_compile growth_engine.py
+          python -m unittest discover -s tests -p 'test_*.py'
       - name: Run SEO and Search Console audit
         env:
           GSC_TOKEN_JSON: ${{ secrets.GSC_TOKEN_JSON }}
           GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
-        run: |
-          python -m py_compile growth_engine.py
-          python growth_engine.py run
+        run: python growth_engine.py run
       - name: Upload growth audit reports
         if: always()
         uses: actions/upload-artifact@v4
