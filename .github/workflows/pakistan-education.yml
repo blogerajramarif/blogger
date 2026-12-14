@@ -69,7 +69,7 @@ jobs:
         if: github.event_name == 'push' && contains(github.event.head_commit.message, 'REPAIR-EDUCATION-VISUALS')
         run: python repair_education_visuals.py
       - name: Generate safe preview
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
