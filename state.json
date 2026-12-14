@@ -11,7 +11,8 @@
     "Milwaukee mosque attack",
     "Eritrea visa ban dispute",
     "Death of former Canadian Prime Minister Paul Martin",
-    "Northwest China earthquake"
+    "Northwest China earthquake",
+    "Somalia national airline resumes flights after 35 years"
   ],
   "pairs": [
     {
@@ -217,6 +218,29 @@
           "شمال مغربی چین کے صوبہ گانسو اور ننگشیا میں شدید زلزلے کے نتیجے میں 61 افراد جاں بحق اور 90 زخمی ہو گئے۔ شدید برف باری اور منفی درجہ حرارت کے باوجود امدادی ٹیمیں ملبے تلے دبے افراد کو نکالنے میں مصروف ہیں۔ [LINK]"
         ]
       }
+    },
+    {
+      "en": "6512348301394816912",
+      "ur": "7788992464533320861",
+      "linked": false,
+      "topic": "Somalia national airline resumes flights after 35 years",
+      "slug": "Somalia-national-airline-resumes-flights",
+      "kw_en": [
+        "Somali Airlines relaunches"
+      ],
+      "kw_ur": [
+        "صومالی ایئرلائنز"
+      ],
+      "social": {
+        "en": [
+          "Somali Airlines takes to the skies again after 35 years on the ground, launching flights from Mogadishu. #Somalia #Aviation [LINK]",
+          "After 35 years on the ground, Somali Airlines has officially relaunched operations from Mogadishu. The revival follows years of aviation sector reforms and airspace recovery. Read more: [LINK]"
+        ],
+        "ur": [
+          "صومالی ایئرلائنز 35 سال بعد دوبارہ بحال، موغادیشو سے نیروبی کے لیے پرواز روانہ۔ #Somalia #Aviation [LINK]",
+          "35 سال کے طویل وقفے کے بعد صومالی ایئرلائنز نے اپنی پروازیں دوبارہ شروع کر دی ہیں۔ دارالحکومت موغادیشو سے نیروبی کے لیے افتتاحی پرواز روانہ کی گئی۔ تفصیلات جانیے: [LINK]"
+        ]
+      }
     }
   ],
   "used": [
@@ -246,6 +270,18 @@
         "Death tolls rises after earthquake hits northwest China",
         "Earthquake in northwest China kills at least 39",
         "China earthquake death toll rises to 61 as rescuers race to find survivors in sub-zero temperatures"
+      ]
+    },
+    {
+      "d": "2026-12-14",
+      "topic": "Somalia national airline resumes flights after 35 years",
+      "links": [
+        "https://www.bbc.co.uk/news/articles/cq39gmrkx92do?at_medium=RSS&at_campaign=rss",
+        "https://www.theguardian.com/world/2026/dec/14/somalia-national-airline-takes-off-again-ceremony-mogadishu"
+      ],
+      "titles": [
+        "Somalia's national airline takes off again after 35 years on the ground",
+        "Somalia’s national airline takes off again 35 years after outbreak of civil war"
       ]
     }
   ]
