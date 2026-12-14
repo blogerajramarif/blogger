@@ -1,0 +1,85 @@
+name: Blog Growth Engine
+
+# Post-publish SEO/GEO fixes, internal linking, social distribution, Search Console, analytics and
+# backlink-outreach kits. It NEVER creates posts and runs in its own concurrency group, so it cannot
+# delay or replace the publishing workflows.
+on:
+  schedule:
+    # 11:47 AM and 11:47 PM Pakistan time (UTC+5), a few hours after the publishers run.
+    - cron: '47 6,18 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write fixes to Blogger and post to social platforms (off = report only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: growth-engine
+  cancel-in-progress: false
+
+jobs:
+  growth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Offline tests
+        run: python -m unittest discover -s tests
+
+      - name: Restore Blogger authorisation
+        env:
+          BLOGGER_TOKEN_JSON: ${{ secrets.BLOGGER_TOKEN_JSON }}
+        run: |
+          python - <<'PY'
+          import os
+          token = os.environ.get('BLOGGER_TOKEN_JSON', '').strip()
+          if not token:
+              raise SystemExit('Missing GitHub Actions secret: BLOGGER_TOKEN_JSON')
+          open('token.json', 'w', encoding='utf-8').write(token)
+          PY
+
+      - name: Run growth engine
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_TOKEN_JSON: ${{ secrets.GSC_TOKEN_JSON }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          MASTODON_BASE_URL: ${{ secrets.MASTODON_BASE_URL }}
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+        run: python growth_engine.py ${{ (github.event_name == 'schedule' || inputs.apply) && '--apply' || '' }}
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: growth-report
+          path: growth/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Save growth history and reports
+        if: github.event_name == 'schedule' || inputs.apply
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add growth_state.json growth/
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update growth reports and history [skip ci]'
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep $((i*5)); done
+          fi
