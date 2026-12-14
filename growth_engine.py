@@ -507,15 +507,16 @@ def public_checks(blog, posts, sample=6):
             out.append(f"{path}: unreachable ({str(ex)[:80]})")
     for p in sorted(posts, key=lambda p: p.get("published", ""), reverse=True)[:sample]:
         try:
-            r = fetch_page(p["url"])
+            r = fetch_page(p["url"] + ("&" if "?" in p["url"] else "?") + "nocache=" + str(int(time.time())))
             t = r.text
             canon = next((a.get("href") for a in tag_attrs(t, "link") if a.get("rel", "").lower() == "canonical"), None)
             md = next((a.get("content", "") for a in tag_attrs(t, "meta") if a.get("name", "").lower() == "description"), "")
             ld = len(re.findall(r"application/ld\+json", t))
             h1 = len(re.findall(r"<h1\b", t, re.I))
+            og = next((a.get("content", "") for a in tag_attrs(t, "meta") if a.get("property", "").lower() == "og:description"), "")
             time.sleep(1.5)
             out.append(f"{p['url']} -> HTTP {r.status_code}; canonical={'yes' if canon else 'NO'}; "
-                       f"meta description={'yes (' + str(len(md)) + ' chars)' if md.strip() else 'NO'}; JSON-LD blocks={ld}; h1={h1}")
+                       f"meta description={'yes (' + str(len(md)) + ' chars)' if md.strip() else 'NO'}; JSON-LD blocks={ld}; og:description={'yes' if og.strip() else 'NO'}; h1={h1}")
         except Exception as ex:
             out.append(f"{p['url']} -> unreachable ({str(ex)[:80]})")
     return out
