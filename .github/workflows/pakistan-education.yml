@@ -96,5 +96,5 @@ jobs:
           git add education_state.json
           if ! git diff --cached --quiet; then
             git commit -m 'Update Pakistan education publishing history [skip ci]'
-            git push
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep $((i*5)); done
           fi
