@@ -139,6 +139,7 @@ def main():
             heading_key = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", match.group(2)))).strip().casefold()
             return "" if heading_key == title_key else match.group(0)
         body = re.sub(r"<(h2|h3)\b[^>]*>(.*?)</\1\s*>", remove_title_heading, body, flags=re.I|re.S)
+        body = re.sub(r"<p\b[^>]*>(.*?)</p\s*>", lambda m: "" if re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))).strip().casefold() == title_key else m.group(0), body, flags=re.I|re.S)
         body = re.sub(r"""\s(?:class|style)\s*=\s*(['"]).*?\1""", "", body, flags=re.I|re.S)
         body = re.sub(r"(?:<br\s*/?>\s*){2,}", "", body, flags=re.I)
         body = body.strip()
