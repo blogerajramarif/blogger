@@ -1,37 +1,31 @@
-# Growth report - 2026-12-14 21:10 UTC
+# Growth report - 2026-12-14 21:11 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 26 | mode: APPLY
 
 ## 1. SEO / GEO audit of live posts
-Average score: 78/100 | EN-UR pairs found: 12
+Average score: 82/100 | EN-UR pairs found: 12
 
 - 56/100 [en] Why Identifying the Correct Primary Payer Remains a Persistent Challen - title length: keep the title between 25 and 65 characters; no H1 in body: remove H1 from the body; cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles
 - 56/100 [ur] ملبوری مسجد پر حملہ: ایک جان کا نقصان - substance (words): add depth (600+ words); image alt text: 1 image(s) without alt text; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 56/100 [en] Milwaukee Mosque Shooting: Targeted Attack Claims One Life - substance (words): add depth (600+ words); image alt text: 1 image(s) without alt text; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
-- 62/100 [en] Princess Diana Revenge Dress Buyer Revealed - substance (words): add depth (600+ words); image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema
-- 62/100 [en] Israel new prime minister: Gadi Eisenkot takes office - substance (words): add depth (600+ words); image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema
 - 68/100 [en] Pakistan Is Sending Children to School. Is It Preparing Them for an AI - title length: keep the title between 25 and 65 characters; no H1 in body: remove H1 from the body; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
-- 72/100 [en] UK Imposes Eritrea Visa Ban Amid Standoff - image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
-- 72/100 [ur] سرائبی ہتھیار کار فیکٹری دھماکہ: 7 ہلاک، 1,300 زخمی - image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
-- 72/100 [ur] شہزادی ڈائنا کا ریوینج ڈریس: خریدار سامنے آگیا - image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
-- 72/100 [ur] اسرائیل کا نیا وزیر اعظم: گادی ایزنکوت نے عہدہ سنبھالا - image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
 - 76/100 [en] Rote Memorisation, High Scores, and Empty Minds: The Illusion of Learn - title length: keep the title between 25 and 65 characters; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 78/100 [ur] سکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ - no H1 in body: remove H1 from the body; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 78/100 [en] Puigdemont Returns to Spain - substance (words): add depth (600+ words); has an image: add a relevant, licensed image; internal links: link to related articles
 - 82/100 [en] Serbian explosives factory blast: 7 dead, 1,300 injured - substance (words): add depth (600+ words); internal links: link to related articles
+- 82/100 [en] Princess Diana Revenge Dress Buyer Revealed - substance (words): add depth (600+ words); internal links: link to related articles
+- 82/100 [en] Israel new prime minister: Gadi Eisenkot takes office - substance (words): add depth (600+ words); internal links: link to related articles
 - 86/100 [ur] سابق کینیڈین وزیراعظم پال مارٹن کا انتقال، عمر 88 سال - internal links: link to related articles; FAQ block: add Q&A for AI answer engines
+- 86/100 [ur] شمال مغربی چین میں زلزلہ: 61 افراد جاں بحق - internal links: link to related articles; FAQ block: add Q&A for AI answer engines
+- 86/100 [ur] صومالی ایئرلائنز کی پروازیں بحال - internal links: link to related articles; FAQ block: add Q&A for AI answer engines
+- 86/100 [ur] اسکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ رٹّا، نمبر اور خالی ذہن - internal links: link to related articles; FAQ block: add Q&A for AI answer engines
+- 88/100 [ur] پگدمونٹ کا اسپین واپس آنا - has an image: add a relevant, licensed image; internal links: link to related articles
 
-Most common gaps: internal links (26), FAQ block (10), image alt text (8), schema markup (8), language counterpart linked (8)
+Most common gaps: internal links (26), FAQ block (10), substance (words) (6), has an image (6), title length (3)
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: UK Imposes Eritrea Visa Ban Amid Standoff (schema kept: True)
-- updated: سرائبی ہتھیار کار فیکٹری دھماکہ: 7 ہلاک، 1,300 زخمی (schema kept: True)
-- updated: شہزادی ڈائنا کا ریوینج ڈریس: خریدار سامنے آگیا (schema kept: True)
-- updated: Princess Diana Revenge Dress Buyer Revealed (schema kept: True)
-- updated: Israel new prime minister: Gadi Eisenkot takes office (schema kept: True)
-- updated: اسرائیل کا نیا وزیر اعظم: گادی ایزنکوت نے عہدہ سنبھالا (schema kept: True)
-- queued for next run: ملبوری مسجد پر حملہ: ایک جان کا نقصان
-- queued for next run: Milwaukee Mosque Shooting: Targeted Attack Claims One Life
+- updated: ملبوری مسجد پر حملہ: ایک جان کا نقصان (schema kept: True)
+- updated: Milwaukee Mosque Shooting: Targeted Attack Claims One Life (schema kept: True)
 
 ## 3. Content distribution
 - telegram: not configured (secrets missing) - skipped
