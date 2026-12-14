@@ -525,6 +525,25 @@ def clean_body(h):
     return re.sub(pattern, replace_tag, h, flags=re.I)
 
 
+def enforce_body_contract(body, title):
+    """Remove repeated title headings and ensure the article starts with a paragraph."""
+    body = re.sub(r"<h1\b[^>]*>.*?</h1\s*>", "", body or "", flags=re.I | re.S)
+    title_key = re.sub(r"\s+", " ", strip_html(title)).strip().casefold()
+    def drop_duplicate_heading(match):
+        heading_key = re.sub(r"\s+", " ", strip_html(match.group(2))).strip().casefold()
+        return "" if heading_key == title_key else match.group(0)
+    body = re.sub(r"<(h2|h3)\b[^>]*>(.*?)</\1\s*>", drop_duplicate_heading, body, flags=re.I | re.S)
+    body = clean_body(body).strip()
+    while re.match(r"^<h[23]\b[^>]*>.*?</h[23]\s*>", body, flags=re.I | re.S):
+        body = re.sub(r"^<h[23]\b[^>]*>.*?</h[23]\s*>", "", body, count=1, flags=re.I | re.S).lstrip()
+    first_p = re.search(r"<p\b[^>]*>.*?</p\s*>", body, flags=re.I | re.S)
+    if first_p and not re.match(r"^<p\b", body, flags=re.I):
+        body = body[first_p.start():]
+    if not re.match(r"^<p\b", body, flags=re.I) or re.search(r"<h1\b", body, flags=re.I):
+        raise ValueError("Generated body must contain zero H1 elements and begin with a paragraph.")
+    return body
+
+
 def clean_labels(xs, limit=5):
     seen, out = set(), []
     for x in xs if isinstance(xs, list) else []:
@@ -548,7 +567,7 @@ def normalize_article(art, topic):
             n[k] = _txt(a.get(k))
             if not n[k]:
                 raise ValueError(f"missing {lang}.{k}")
-        n["body_html"] = clean_body(n["body_html"])
+        n["body_html"] = enforce_body_contract(n["body_html"], n["title"])
         n["keyword"] = _txt(a.get("keyword")) or topic
         n["key_facts"] = [_txt(x) for x in a.get("key_facts", []) if _txt(x)][:6]
         n["faq"] = [{"q": _txt(f["q"]), "a": _txt(f["a"])} for f in a.get("faq", [])
@@ -589,7 +608,7 @@ Rules for EACH language (the Urdu must be natural, native Urdu, not a word-for-w
 - title: under 60 characters and contains the keyword.
 - answer: 35-55 words that directly answer "what happened and why is it in the news?" and make sense on their own. The FIRST sentence must contain the keyword (Google often shows the opening text as the search snippet).
 - key_facts: 3-5 short bullets, only facts from the notes (who, what, where, when).
-- body_html: 350-500 words. Use only <p>, <h2>, <ul>, <li>, <strong>. Use the keyword in the first 100 words and in one <h2>. At least 3 <h2> sections; the last is "Why it matters". No sources section and no links (the program adds them).
+- body_html: 350-500 words. Use only <p>, <h2>, <ul>, <li>, <strong>. Start immediately with the first <p>. Never include an <h1>, never repeat the article title in the body, and never place a heading before the first paragraph. Use the keyword in the first 100 words and in one <h2>. At least 3 <h2> sections; the last is "Why it matters". No sources section and no links (the program adds them).
 - faq: exactly 3 items with "q" and "a". Prefer the real questions above when they fit. Each answer 25-60 words, only from the notes.
 - labels: 3-5 short topic labels in that language.
 - image_alt: 8-14 words describing a suitable photo, without the words "image of".
@@ -870,9 +889,11 @@ def build_html(a, links, lang, related, today, image_url="", image_credit=""):
                  '</figure>')
     out = (FONT_CSS[lang] + card + bar + photo + answer + '<p style="margin:0 0 10px">' + pill + "</p>"
            + facts + body + faq + rel + src + "</div>")
-    if rtl:  # force the Urdu font on every element that has a style attribute
-        out = re.sub(r'<(div|p|li|ul|h2|h3|span|a)\b([^>]*?)\sstyle="',
-                     lambda m: '<%s%s style="font-family:%s;' % (m.group(1), m.group(2), UR_FONT), out)
+    if rtl:
+        # Blogger theme owns Urdu font and RTL; remove all generated font overrides.
+        out = re.sub(r"<style>.*?</style>", "", out, flags=re.I | re.S)
+        out = re.sub(r'font-family\s*:[^;"]+;?', "", out, flags=re.I)
+        out = re.sub(r'(class="[^"]*)\bjameel\b\s*', r'\1', out, flags=re.I)
     return out
 
 
