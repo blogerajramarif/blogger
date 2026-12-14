@@ -826,6 +826,7 @@ def build_html(a, links, lang, related, today, image_url="", image_credit=""):
         # Keep all generated markup semantic: no classes, CSS or inline font overrides.
         body = re.sub(r"""\s(?:class|style|dir|lang)\s*=\s*(['"]).*?\1""", "", a["body_html"], flags=re.I | re.S)
         body = re.sub(r"<h1\b[^>]*>.*?</h1\s*>", "", body, flags=re.I | re.S)
+        body = re.sub(r"(?:<br\s*/?>\s*){2,}", "", body, flags=re.I)
         body = re.sub(r"<h3\b([^>]*)>", "<h2>", body, flags=re.I)
         body = re.sub(r"</h3\s*>", "</h2>", body, flags=re.I)
         intro = '<p><strong>' + e(t["answer"]) + ':</strong> ' + e(a["answer"]) + '</p>'
