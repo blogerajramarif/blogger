@@ -10,7 +10,8 @@
     "Serbian explosives factory blast",
     "Milwaukee mosque attack",
     "Eritrea visa ban dispute",
-    "Death of former Canadian Prime Minister Paul Martin"
+    "Death of former Canadian Prime Minister Paul Martin",
+    "Northwest China earthquake"
   ],
   "pairs": [
     {
@@ -193,6 +194,29 @@
           "کینیڈا کے اکیسویں وزیراعظم پال مارٹن 88 برس کی عمر میں انتقال کر گئے۔ انہوں نے کینیڈا کے بجٹ خسارے کو ختم کیا اور عالمی جی 20 فورم کے قیام میں اہم کردار ادا کیا۔ [LINK]"
         ]
       }
+    },
+    {
+      "en": "4504124087400826944",
+      "ur": "6515117625760900560",
+      "linked": false,
+      "topic": "Northwest China earthquake",
+      "slug": "Northwest-China-earthquake",
+      "kw_en": [
+        "northwest China earthquake"
+      ],
+      "kw_ur": [
+        "شمال مغربی چین میں زلزلہ"
+      ],
+      "social": {
+        "en": [
+          "A deadly earthquake in northwest China has killed at least 61 people, with rescuers searching collapsed buildings in freezing snow. [LINK] #China #Earthquake",
+          "An earthquake struck China's Gansu and Ningxia regions early Monday, killing at least 61 people and injuring about 90. More than 900 rescue workers are racing against sub-zero temperatures to reach survivors trapped under rubble. [LINK]"
+        ],
+        "ur": [
+          "شمال مغربی چین میں زلزلے سے 61 افراد جاں بحق اور 90 زخمی ہو گئے۔ منفی درجہ حرارت میں 900 سے زائد اہلکار ملبے سے زندگیاں بچانے میں مصروف ہیں۔ [LINK] #ChinaEarthquake",
+          "شمال مغربی چین کے صوبہ گانسو اور ننگشیا میں شدید زلزلے کے نتیجے میں 61 افراد جاں بحق اور 90 زخمی ہو گئے۔ شدید برف باری اور منفی درجہ حرارت کے باوجود امدادی ٹیمیں ملبے تلے دبے افراد کو نکالنے میں مصروف ہیں۔ [LINK]"
+        ]
+      }
     }
   ],
   "used": [
@@ -208,6 +232,20 @@
         "Canada's former Prime Minister Paul Martin dies aged 88",
         "Former Canadian Prime Minister and G20 pioneer Paul Martin dies at 88",
         "Paul Martin, former Canadian PM and ‘father of G20’, dies aged 88"
+      ]
+    },
+    {
+      "d": "2026-12-14",
+      "topic": "Northwest China earthquake",
+      "links": [
+        "https://www.aljazeera.com/video/newsfeed/2026/12/14/death-tolls-rises-after-earthquake-hits-northwest-china?traffic_source=rss",
+        "https://www.aljazeera.com/news/2026/12/14/earthquake-in-northwest-china-kills-at-least-39?traffic_source=rss",
+        "https://www.theguardian.com/world/2026/dec/14/china-earthquake-kills-gansu-rescuers-race-to-find-survivors-in-sub-zero-temperatures"
+      ],
+      "titles": [
+        "Death tolls rises after earthquake hits northwest China",
+        "Earthquake in northwest China kills at least 39",
+        "China earthquake death toll rises to 61 as rescuers race to find survivors in sub-zero temperatures"
       ]
     }
   ]
