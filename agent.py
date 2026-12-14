@@ -533,6 +533,7 @@ def enforce_body_contract(body, title):
         heading_key = re.sub(r"\s+", " ", strip_html(match.group(2))).strip().casefold()
         return "" if heading_key == title_key else match.group(0)
     body = re.sub(r"<(h2|h3)\b[^>]*>(.*?)</\1\s*>", drop_duplicate_heading, body, flags=re.I | re.S)
+    body = re.sub(r"<p\b[^>]*>(.*?)</p\s*>", lambda m: "" if re.sub(r"\s+", " ", strip_html(m.group(1))).strip().casefold() == title_key else m.group(0), body, flags=re.I | re.S)
     body = clean_body(body).strip()
     while re.match(r"^<h[23]\b[^>]*>.*?</h[23]\s*>", body, flags=re.I | re.S):
         body = re.sub(r"^<h[23]\b[^>]*>.*?</h[23]\s*>", "", body, count=1, flags=re.I | re.S).lstrip()
@@ -1266,7 +1267,7 @@ EDITORIAL RULES:
 - Product evidence: Stedi connectivity and batch processing have been demonstrated by the founder; describe this as a demonstration, not a production deployment or customer implementation. PMS calendar integration is planned unless a specific live integration is confirmed. Never imply all integrations are currently operational.
 - If a precise legal or regulatory point cannot be stated confidently from the prompt, qualify it, explain that the case requires verification against current official guidance and plan terms, or omit the detail. Do not invent citations, quotations, statutes, dates or thresholds.
 - Avoid repetitive keyword stuffing. Use US healthcare terminology and spelling.
-- Write 900-1,200 words with an engaging title, a concise 2-sentence introduction, 4-6 useful H2 sections, and a practical conclusion.
+- Write 900-1,200 words with an engaging title, a concise 2-sentence introduction, 4-6 useful H2 sections, and a practical conclusion. The Blogger post title is displayed separately: never repeat it in body_html, never use H1, and begin body_html directly with the first <p>. Do not begin with an H2/H3.
 - Include a section explaining how E&B approaches the problem, but do not make the entire article an advertisement.
 - Include a short “About E&B” paragraph near the end with the website link.
 - Return clean HTML using only <p>, <h2>, <h3>, <ul>, <li>, <strong>, and <a> tags. No CSS, scripts, markdown fences or tables.
@@ -1346,7 +1347,7 @@ def cmd_eb_article(args):
     if not isinstance(data, dict):
         raise RuntimeError("The AI response was not a JSON object.")
     title = _txt(data.get("title"))
-    body = clean_body(data.get("body_html", ""))
+    body = enforce_body_contract(data.get("body_html", ""), title)
     description = _txt(data.get("meta_description"))
     if len(description) < 80 or len(description) > 160:
         description = ("A practical look at payer-order challenges, coordination of benefits, Medicare "
