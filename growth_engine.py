@@ -471,6 +471,24 @@ def run_gsc(blog, posts, apply, metrics):
 
 
 # ------------------------------------------------------------------ analytics + rendered-page health
+def tag_attrs(page, tag):
+    """All <tag ...> elements of a page as attribute dicts (any quote style, any attribute order)."""
+    out = []
+    for m in re.finditer(r"<%s\b([^>]*)>" % tag, page, flags=re.I):
+        out.append({k.lower(): html.unescape(v[1:-1]) for k, v in
+                    re.findall(r"([\w:-]+)\s*=\s*(\"[^\"]*\"|'[^']*')", m.group(1))})
+    return out
+
+
+def fetch_page(url, tries=3):
+    for i in range(tries):
+        r = get(url)
+        if r.status_code != 429:
+            return r
+        time.sleep(4 * (i + 1))
+    return r
+
+
 def public_checks(blog, posts, sample=6):
     out, base = [], blog["url"]
     if not base:
@@ -486,14 +504,15 @@ def public_checks(blog, posts, sample=6):
             out.append(f"{path}: unreachable ({str(ex)[:80]})")
     for p in sorted(posts, key=lambda p: p.get("published", ""), reverse=True)[:sample]:
         try:
-            r = get(p["url"])
+            r = fetch_page(p["url"])
             t = r.text
-            canon = re.search(r"<link[^>]+rel=[\"']canonical[\"'][^>]*href=[\"']([^\"']+)", t, re.I)
-            md = re.search(r"<meta[^>]+name=[\"']description[\"'][^>]*content=[\"']([^\"']*)", t, re.I)
+            canon = next((a.get("href") for a in tag_attrs(t, "link") if a.get("rel", "").lower() == "canonical"), None)
+            md = next((a.get("content", "") for a in tag_attrs(t, "meta") if a.get("name", "").lower() == "description"), "")
             ld = len(re.findall(r"application/ld\+json", t))
             h1 = len(re.findall(r"<h1\b", t, re.I))
+            time.sleep(1.5)
             out.append(f"{p['url']} -> HTTP {r.status_code}; canonical={'yes' if canon else 'NO'}; "
-                       f"meta description={'yes' if md and md.group(1).strip() else 'NO'}; JSON-LD blocks={ld}; h1={h1}")
+                       f"meta description={'yes (' + str(len(md)) + ' chars)' if md.strip() else 'NO'}; JSON-LD blocks={ld}; h1={h1}")
         except Exception as ex:
             out.append(f"{p['url']} -> unreachable ({str(ex)[:80]})")
     return out

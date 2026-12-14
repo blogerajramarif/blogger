@@ -81,6 +81,15 @@ class Fixes(unittest.TestCase):
         self.assertTrue(any("sources" in i for i in a["4"]["issues"]))
 
 
+class PageParsing(unittest.TestCase):
+    def test_blogger_style_tags_any_order_and_quotes(self):
+        page = "<head><link href='https://x/p.html' rel='canonical'/><meta content='A good summary' name='description'/></head>"
+        link = next(a for a in g.tag_attrs(page, "link") if a["rel"] == "canonical")
+        meta = next(a for a in g.tag_attrs(page, "meta") if a["name"] == "description")
+        self.assertEqual(link["href"], "https://x/p.html")
+        self.assertEqual(meta["content"], "A good summary")
+
+
 class Distribution(unittest.TestCase):
     def setUp(self):
         self.posts = fixtures()
