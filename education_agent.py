@@ -117,7 +117,7 @@ Use all five supplied images, not generic decorative images. Embed exact URLs, m
 English article 1,100–1,400 words; Urdu article 1,100–1,400 words. Both must stand alone and sound naturally written, not line-by-line translations. Each needs a strong opening, 5–7 substantive sections, practical conclusion and linked Sources section.
 No fabricated facts, quotations, sources or statistics. Return JSON only:
 {{"en":{{"title":"","description":"","html":""}},"ur":{{"title":"","description":"","html":""}}}}
-HTML tags allowed: h1,h2,h3,p,ul,ol,li,strong,em,a,figure,img,figcaption,blockquote. No CSS, scripts or markdown."""
+HTML tags allowed: h2,h3,p,ul,ol,li,strong,em,a,figure,img,figcaption,blockquote. No h1. Start directly with a <p>; never repeat the article title in the body; no heading before the first paragraph. No CSS, scripts, classes, inline styles, font declarations or markdown. The Blogger theme handles Urdu font and RTL."""
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--dry-run",action="store_true"); ap.add_argument("--publish",action="store_true"); ap.add_argument("--force",action="store_true")
@@ -133,22 +133,44 @@ def main():
         item=data.get(lang,{})
         body=item.get("html","")
         if not item.get("title") or len(body)<4500: raise RuntimeError(f"{lang} article incomplete; nothing published.")
-        if not re.search(r"<h[12]\b", body, re.I) or len(re.findall(r"<p\b", body, re.I)) < 8:
-            raise RuntimeError(f"{lang} article lacks a proper heading/paragraph structure; nothing published.")
+        body = re.sub(r"<h1\b[^>]*>.*?</h1\s*>", "", body, flags=re.I|re.S)
+        title_key = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", item["title"]))).strip().casefold()
+        def remove_title_heading(match):
+            heading_key = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", match.group(2)))).strip().casefold()
+            return "" if heading_key == title_key else match.group(0)
+        body = re.sub(r"<(h2|h3)\b[^>]*>(.*?)</\1\s*>", remove_title_heading, body, flags=re.I|re.S)
+        body = re.sub(r"""\s(?:class|style)\s*=\s*(['"]).*?\1""", "", body, flags=re.I|re.S)
+        body = re.sub(r"(?:<br\s*/?>\s*){2,}", "", body, flags=re.I)
+        body = body.strip()
+        while re.match(r"^<h[23]\b[^>]*>.*?</h[23]\s*>", body, flags=re.I|re.S):
+            body = re.sub(r"^<h[23]\b[^>]*>.*?</h[23]\s*>", "", body, count=1, flags=re.I|re.S).lstrip()
+        first_p = re.search(r"<p\b[^>]*>.*?</p\s*>", body, flags=re.I|re.S)
+        if first_p and not re.match(r"^<p\b", body, flags=re.I):
+            body = body[first_p.start():]
+        if re.search(r"<h1\b", body, re.I) or not re.match(r"^<p\b", body, re.I):
+            raise RuntimeError(f"{lang} article must have zero H1 elements and begin with a paragraph; nothing published.")
+        if len(re.findall(r"<p\b", body, re.I)) < 8:
+            raise RuntimeError(f"{lang} article has too few paragraphs; nothing published.")
+        if re.search(r"font-family|urdu-jameel|jameel-noori|JameelNoori", body, re.I):
+            raise RuntimeError(f"{lang} article contains a forbidden font override; nothing published.")
         for im in imgs:
             if im["url"] not in body:
                 body+=f'<figure><img src="{im["url"]}" alt="{html.escape(im["title"],quote=True)}"><figcaption>{html.escape(im["title"])}. Photo: {html.escape(im["artist"])}. <a href="{im["page"]}">Source and licence: {html.escape(im["license"])}</a>.</figcaption></figure>'
         if len(re.findall(r"<img\b",body,re.I))<4: raise RuntimeError(f"{lang} article has fewer than four images.")
         if idx == 0:
-            thumb = f'<div dir="rtl" style="position:relative;width:100%;aspect-ratio:16/9;min-height:250px;max-height:540px;margin:0 auto 32px;overflow:hidden;background:#172b3a;"><img src="{imgs[0]["url"]}" alt="پاکستان کے اسکول میں تدریسی ماحول" style="display:block;width:100%;height:100%;object-fit:cover;"><div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.86),rgba(0,0,0,.02) 78%);"></div><div style="position:absolute;right:5%;left:5%;bottom:7%;color:#fff;font-family:JameelNooriNastaleeq!important;font-weight:700;font-size:clamp(30px,5vw,56px);line-height:1.8;text-shadow:0 2px 5px rgba(0,0,0,.55);">والدین کی جیبیں خالی…<br>مگر بچوں کے ہاتھ میں ہنر کہاں ہے؟</div></div>'
+            thumb = f'<div dir="rtl" style="position:relative;width:100%;aspect-ratio:16/9;min-height:250px;max-height:540px;margin:0 auto 32px;overflow:hidden;background:#172b3a;"><img src="{imgs[0]["url"]}" alt="پاکستان کے اسکول میں تدریسی ماحول" style="display:block;width:100%;height:100%;object-fit:cover;"><div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.86),rgba(0,0,0,.02) 78%);"></div><div style="position:absolute;right:5%;left:5%;bottom:7%;color:#fff;font-weight:700;font-size:clamp(30px,5vw,56px);line-height:1.8;text-shadow:0 2px 5px rgba(0,0,0,.55);">والدین کی جیبیں خالی…<br>مگر بچوں کے ہاتھ میں ہنر کہاں ہے؟</div></div>'
             body = thumb + body
         direction = "rtl" if lang == "ur" else "ltr"
         alignment = "right" if lang == "ur" else "left"
         font_stack = "JameelNooriNastaleeq" if lang == "ur" else "Georgia,'Times New Roman',serif"
         size = "20px" if lang == "ur" else "18px"
         line_height = "2.1" if lang == "ur" else "1.85"
-        layout_css = f'<style>@font-face{{font-family:JameelNooriNastaleeq;src:url(https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff) format(woff);font-style:normal;font-weight:400 700;font-display:swap;}}.edu-article{{box-sizing:border-box;display:block;width:100%;max-width:960px;margin:0 auto;padding:0 22px 42px;color:#20252b;font-family:{font_stack};font-size:{size};line-height:{line_height};text-align:{alignment};overflow:visible;word-wrap:break-word}}.edu-article *{{box-sizing:border-box;max-width:100%}}.edu-article[dir="rtl"],.edu-article[dir="rtl"] *{{font-family:JameelNooriNastaleeq!important}}.edu-article p{{font-size:1em!important}}.edu-article h1,.edu-article h2,.edu-article h3{{font-family:{font_stack}!important;font-weight:700}}.edu-article h1{{font-size:34px;line-height:1.7;color:#172b3a;margin:28px 0 20px}}.edu-article h2{{font-size:27px;line-height:1.7;color:#163d4b;margin:38px 0 14px;padding-bottom:9px;border-bottom:2px solid #c58b37}}.edu-article p{{margin:0 0 22px}}.edu-article img{{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}}.edu-article figure{{display:block;width:100%;margin:34px 0 40px;padding:0}}.edu-article figcaption{{font:12px/1.5 Arial,sans-serif;color:#66717a;text-align:left;direction:ltr}}@media(max-width:600px){{.edu-article{{padding:0 12px 30px;font-size:18px;line-height:2.15}}.edu-article h1{{font-size:28px}}.edu-article h2{{font-size:23px}}}}</style>'
-        body = layout_css + f'<div class="edu-article" dir="{direction}">' + body + '</div>'
+        if lang == "ur":
+            # The Blogger theme handles Urdu font and RTL; no font classes or inline font styles.
+            body = thumb + body
+        else:
+            layout_css = f'<style>.edu-article{{box-sizing:border-box;display:block;width:100%;max-width:960px;margin:0 auto;padding:0 22px 42px;color:#20252b;font-size:18px;line-height:1.85;text-align:left;overflow-wrap:break-word}}.edu-article *{{box-sizing:border-box;max-width:100%}}.edu-article h1,.edu-article h2,.edu-article h3{{font-weight:700}}.edu-article h1{{font-size:34px;line-height:1.7;color:#172b3a;margin:28px 0 20px}}.edu-article h2{{font-size:27px;line-height:1.7;color:#163d4b;margin:38px 0 14px;padding-bottom:9px;border-bottom:2px solid #c58b37}}.edu-article p{{margin:0 0 22px}}.edu-article img{{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}}.edu-article figure{{display:block;width:100%;margin:34px 0 40px;padding:0}}.edu-article figcaption{{font:12px/1.5 Arial,sans-serif;color:#66717a;text-align:left;direction:ltr}}@media(max-width:600px){{.edu-article{{padding:0 12px 30px;font-size:18px;line-height:2.0}}.edu-article h1{{font-size:28px}}.edu-article h2{{font-size:23px}}}}</style>'
+            body = layout_css + f'<div class="edu-article" dir="ltr">' + thumb + body + '</div>'
         OUT.mkdir(parents=True,exist_ok=True)
         page=f"<!doctype html><html lang='{lang}'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{html.escape(item['title'])}</title></head><body>{body}</body></html>"
         (OUT/f"{today}-{lang}.html").write_text(page,encoding="utf-8")
