@@ -2,6 +2,7 @@
 settings.env
 credentials.json
 token.json
+gsc-token.json
 __pycache__/
 *.pyc
 preview/
