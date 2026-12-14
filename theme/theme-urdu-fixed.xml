@@ -568,7 +568,8 @@ html .mobile .mobile-date-outer, html .mobile .blog-pager {
 /* URDU-NOORI-PATCH */
 @font-face {
   font-family: 'Jameel Noori Nastaleeq';
-  src: local('Jameel Noori Nastaleeq'), local('JameelNooriNastaleeq'), url('https://cdn.jsdelivr.net/gh/blogerajramarif/blogger@main/fonts/JameelNooriNastaleeq-subset.woff2') format('woff2');
+  src: local('Jameel Noori Nastaleeq'), local('JameelNooriNastaleeq'), url('https://cdn.jsdelivr.net/gh/blogerajramarif/blogger@main/fonts/JameelNooriNastaleeq-subset.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff') format('woff');
   font-style: normal;
   font-weight: 400;
   font-display: swap;

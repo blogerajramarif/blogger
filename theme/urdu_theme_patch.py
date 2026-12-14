@@ -11,7 +11,8 @@ CSS = """
 %(mark)s
 @font-face {
   font-family: 'Jameel Noori Nastaleeq';
-  src: local('Jameel Noori Nastaleeq'), local('JameelNooriNastaleeq'), url('%(url)s') format('woff2');
+  src: local('Jameel Noori Nastaleeq'), local('JameelNooriNastaleeq'), url('%(url)s') format('woff2'),
+       url('https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff') format('woff');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
