@@ -122,7 +122,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--dry-run",action="store_true"); ap.add_argument("--publish",action="store_true"); ap.add_argument("--force",action="store_true")
     args=ap.parse_args(); st=state_load(); today=datetime.date.today().isoformat()
-    if st["published"] and st["published"][-1].get("date")==today and not args.force: raise SystemExit("Today's Pakistan education article is already recorded; duplicate blocked.")
+    if st["published"] and st["published"][-1].get("date")==today and not args.force: print("Today's Pakistan education article is already recorded; duplicate blocked (nothing to do)."); return
     idx=0 if not st["published"] else int(st.get("next_topic",1))%len(TOPICS)
     topic=TOPICS[idx]; print("Writing:",topic)
     imgs=get_images()
