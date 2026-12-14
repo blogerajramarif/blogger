@@ -9,7 +9,8 @@
     "Israel new prime minister",
     "Serbian explosives factory blast",
     "Milwaukee mosque attack",
-    "Eritrea visa ban dispute"
+    "Eritrea visa ban dispute",
+    "Death of former Canadian Prime Minister Paul Martin"
   ],
   "pairs": [
     {
@@ -169,6 +170,45 @@
           "برطانوی ہوم آفس نے ایریٹریا کی جانب سے مسترد شدہ پناہ گزینوں اور مجرموں کو واپس لینے سے انکار پر تمام ایریٹریائی باشندوں کے ویزے معطل کر دیے ہیں۔ ایریٹریا نے جبری واپسی کو مسترد کرتے ہوئے برطانیہ کو جوابی اقدامات سے خبردار کیا ہے۔ مکمل تفصیلات یہاں پڑھیں: [LINK]"
         ]
       }
+    },
+    {
+      "en": "2318686685581670892",
+      "ur": "8727662879327425633",
+      "linked": false,
+      "topic": "Death of former Canadian Prime Minister Paul Martin",
+      "slug": "Death-of-former-Canadian-Prime-Minister-",
+      "kw_en": [
+        "Paul Martin dies"
+      ],
+      "kw_ur": [
+        "پال مارٹن کا انتقال"
+      ],
+      "social": {
+        "en": [
+          "Former Canadian Prime Minister Paul Martin, who balanced the budget and helped found the G20, has died at 88. #PaulMartin #Canada [LINK]",
+          "Former Canadian Prime Minister Paul Martin has passed away at the age of 88. Renowned for wiping out Canada's federal deficit and helping establish the G20 forum, his legacy shaped both national finances and global economic governance. [LINK]"
+        ],
+        "ur": [
+          "کینیڈا کے سابق وزیراعظم اور جی 20 کے بانی رہنما پال مارٹن 88 سال کی عمر میں انتقال کر گئے۔ #PaulMartin #Canada [LINK]",
+          "کینیڈا کے اکیسویں وزیراعظم پال مارٹن 88 برس کی عمر میں انتقال کر گئے۔ انہوں نے کینیڈا کے بجٹ خسارے کو ختم کیا اور عالمی جی 20 فورم کے قیام میں اہم کردار ادا کیا۔ [LINK]"
+        ]
+      }
+    }
+  ],
+  "used": [
+    {
+      "d": "2026-12-14",
+      "topic": "Death of former Canadian Prime Minister Paul Martin",
+      "links": [
+        "https://www.bbc.co.uk/news/articles/cwj3kdx61ln8o?at_medium=RSS&at_campaign=rss",
+        "https://www.aljazeera.com/news/2026/12/14/former-canadian-prime-minister-and-g20-pioneer-paul-martin-dies-at-88?traffic_source=rss",
+        "https://www.theguardian.com/world/2026/dec/14/paul-martin-former-canadia-pm-father-of-g20-dies-aged-88"
+      ],
+      "titles": [
+        "Canada's former Prime Minister Paul Martin dies aged 88",
+        "Former Canadian Prime Minister and G20 pioneer Paul Martin dies at 88",
+        "Paul Martin, former Canadian PM and ‘father of G20’, dies aged 88"
+      ]
     }
   ]
 }
