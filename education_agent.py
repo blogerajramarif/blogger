@@ -141,7 +141,7 @@ def main():
         body = re.sub(r"<(h2|h3)\b[^>]*>(.*?)</\1\s*>", remove_title_heading, body, flags=re.I|re.S)
         body = re.sub(r"<p\b[^>]*>(.*?)</p\s*>", lambda m: "" if re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))).strip().casefold() == title_key else m.group(0), body, flags=re.I|re.S)
         body = re.sub(r"""\s(?:class|style)\s*=\s*(['"]).*?\1""", "", body, flags=re.I|re.S)
-        body = re.sub(r"(?:<br\s*/?>\s*){2,}", "", body, flags=re.I)
+        body = agent.split_breaks(body)
         body = body.strip()
         while re.match(r"^<h[23]\b[^>]*>.*?</h[23]\s*>", body, flags=re.I|re.S):
             body = re.sub(r"^<h[23]\b[^>]*>.*?</h[23]\s*>", "", body, count=1, flags=re.I|re.S).lstrip()
@@ -150,8 +150,9 @@ def main():
             body = body[first_p.start():]
         if re.search(r"<h1\b", body, re.I) or not re.match(r"^<p\b", body, re.I):
             raise RuntimeError(f"{lang} article must have zero H1 elements and begin with a paragraph; nothing published.")
-        if len(re.findall(r"<p\b", body, re.I)) < 8:
-            raise RuntimeError(f"{lang} article has too few paragraphs; nothing published.")
+        n_par = len(re.findall(r"<p\b", body, re.I))
+        if n_par < 8:
+            raise RuntimeError(f"{lang} article has too few paragraphs ({n_par}); nothing published.")
         if re.search(r"font-family|urdu-jameel|jameel-noori|JameelNoori", body, re.I):
             raise RuntimeError(f"{lang} article contains a forbidden font override; nothing published.")
         for im in imgs:

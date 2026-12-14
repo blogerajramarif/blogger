@@ -525,6 +525,15 @@ def clean_body(h):
     return re.sub(pattern, replace_tag, h, flags=re.I)
 
 
+def split_breaks(body):
+    """Turn <br><br> into real paragraph breaks (never delete them, that would merge paragraphs)."""
+    blk = r"(</?(?:p|h2|h3|ul|ol|li|figure|figcaption|blockquote|div)\b[^>]*>)"
+    body = re.sub(blk + r"\s*(?:<br\s*/?>\s*)+", r"\1", body, flags=re.I)
+    body = re.sub(r"(?:<br\s*/?>\s*)+" + blk, r"\1", body, flags=re.I)
+    body = re.sub(r"(?:<br\s*/?>\s*){2,}", "</p><p>", body, flags=re.I)
+    return re.sub(r"<p>\s*</p>", "", body, flags=re.I)
+
+
 def enforce_body_contract(body, title):
     """Remove repeated title headings and ensure the article starts with a paragraph."""
     body = re.sub(r"<h1\b[^>]*>.*?</h1\s*>", "", body or "", flags=re.I | re.S)
@@ -826,7 +835,7 @@ def build_html(a, links, lang, related, today, image_url="", image_credit=""):
         # Keep all generated markup semantic: no classes, CSS or inline font overrides.
         body = re.sub(r"""\s(?:class|style|dir|lang)\s*=\s*(['"]).*?\1""", "", a["body_html"], flags=re.I | re.S)
         body = re.sub(r"<h1\b[^>]*>.*?</h1\s*>", "", body, flags=re.I | re.S)
-        body = re.sub(r"(?:<br\s*/?>\s*){2,}", "", body, flags=re.I)
+        body = split_breaks(body)
         body = re.sub(r"<h3\b([^>]*)>", "<h2>", body, flags=re.I)
         body = re.sub(r"</h3\s*>", "</h2>", body, flags=re.I)
         intro = '<p><strong>' + e(t["answer"]) + ':</strong> ' + e(a["answer"]) + '</p>'
