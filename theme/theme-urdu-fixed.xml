@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html b:version='2' class='v2' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
   <head>
+    <meta content='TPlAXYi-2qUHHwhj_6GZZh22RbA0YSu6iqizsu9BMtA' name='google-site-verification'/>
     <meta expr:content='data:blog.isMobile         ? &quot;width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0&quot;         : &quot;width=1100&quot;' name='viewport'/>
     <b:include data='blog' name='all-head-content'/>
     <title><data:blog.pageTitle/></title>
@@ -41,7 +42,7 @@ URL:      www.blogger.com
    <Group description="Blog Title" selector=".header h1">
      <Variable name="header.font" description="Title Font" type="font"
          default="normal normal 36px Arial, Tahoma, Helvetica, FreeSans, sans-serif" value="normal normal 36px Arial, Tahoma, Helvetica, FreeSans, sans-serif"/>
-     <Variable name="header.text.color" description="Text Color" type="color" default="#ffffff"  value="#ffffff"/>
+     <Variable name="header.text.color" description="Text Color" type="color" default="#ffffff" value="#ffffff"/>
    </Group>
 
    <Group description="Tabs Text" selector=".tabs-inner .widget li a">
@@ -2024,6 +2025,37 @@ head.appendChild(script);
     }
     mark();
     if (document.readyState !== 'complete') window.addEventListener('load', mark);
+  })();
+  //]]>
+  </script>
+<!-- META-DESCRIPTION-PATCH -->
+  <script type='text/javascript'>
+  //<![CDATA[
+  (function () {
+    // Blogger cannot give posts a search description through its API and the theme has no post-snippet tag in <head>.
+    // On a single-post page with no meta description, build one from the opening paragraph (Google renders JavaScript).
+    function set(attr, name, text) {
+      var el = document.querySelector('meta[' + attr + '="' + name + '"]');
+      if (el) { if (!el.getAttribute('content')) el.setAttribute('content', text); return; }
+      el = document.createElement('meta'); el.setAttribute(attr, name); el.setAttribute('content', text);
+      document.head.appendChild(el);
+    }
+    function run() {
+      var bodies = document.querySelectorAll('.post-body');
+      if (bodies.length !== 1 || !document.querySelector('link[rel="canonical"]')) return;
+      var ps = bodies[0].querySelectorAll('p'), text = '';
+      for (var i = 0; i < ps.length; i++) {
+        var t = (ps[i].textContent || '').replace(/\s+/g, ' ').trim();
+        if (t.length >= 60) { text = t; break; }
+      }
+      if (!text) text = (bodies[0].textContent || '').replace(/\s+/g, ' ').trim();
+      if (text.length > 155) text = text.slice(0, 154).replace(/\s+\S*$/, '') + '\u2026';
+      if (!text) return;
+      set('name', 'description', text);
+      set('property', 'og:description', text);
+      set('name', 'twitter:description', text);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   })();
   //]]>
   </script>

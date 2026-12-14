@@ -81,14 +81,53 @@ JS = """
   </script>
 """
 
+META_MARK = "<!-- META-DESCRIPTION-PATCH -->"
+META_JS = META_MARK + """
+  <script type='text/javascript'>
+  //<![CDATA[
+  (function () {
+    // Blogger cannot give posts a search description through its API and the theme has no post-snippet tag in <head>.
+    // On a single-post page with no meta description, build one from the opening paragraph (Google renders JavaScript).
+    function set(attr, name, text) {
+      var el = document.querySelector('meta[' + attr + '="' + name + '"]');
+      if (el) { if (!el.getAttribute('content')) el.setAttribute('content', text); return; }
+      el = document.createElement('meta'); el.setAttribute(attr, name); el.setAttribute('content', text);
+      document.head.appendChild(el);
+    }
+    function run() {
+      var bodies = document.querySelectorAll('.post-body');
+      if (bodies.length !== 1 || !document.querySelector('link[rel="canonical"]')) return;
+      var ps = bodies[0].querySelectorAll('p'), text = '';
+      for (var i = 0; i < ps.length; i++) {
+        var t = (ps[i].textContent || '').replace(/\\s+/g, ' ').trim();
+        if (t.length >= 60) { text = t; break; }
+      }
+      if (!text) text = (bodies[0].textContent || '').replace(/\\s+/g, ' ').trim();
+      if (text.length > 155) text = text.slice(0, 154).replace(/\\s+\\S*$/, '') + '\\u2026';
+      if (!text) return;
+      set('name', 'description', text);
+      set('property', 'og:description', text);
+      set('name', 'twitter:description', text);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  })();
+  //]]>
+  </script>
+"""
+
+
 def patch(xml, url=FONT_URL):
-    if MARK in xml:
-        raise SystemExit("Theme already patched.")
-    css = CSS % {"mark": MARK, "url": url}
     if "]]></b:skin>" not in xml or xml.count("</body>") != 1:
         raise SystemExit("Unexpected theme structure.")
-    xml = xml.replace("]]></b:skin>", css + "]]></b:skin>", 1)
-    return xml.replace("</body>", JS + "</body>", 1)
+    if MARK in xml and META_MARK in xml:
+        raise SystemExit("Theme already fully patched.")
+    if MARK not in xml:
+        css = CSS % {"mark": MARK, "url": url}
+        xml = xml.replace("]]></b:skin>", css + "]]></b:skin>", 1)
+        xml = xml.replace("</body>", JS + "</body>", 1)
+    if META_MARK not in xml:
+        xml = xml.replace("</body>", META_JS + "</body>", 1)
+    return xml
 
 if __name__ == "__main__":
     src, dst = sys.argv[1], sys.argv[2]
