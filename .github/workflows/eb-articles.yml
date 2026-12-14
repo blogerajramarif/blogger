@@ -1,6 +1,10 @@
 name: E&B Healthcare Articles
 
 on:
+  push:
+    paths:
+      - 'agent.py'
+      - '.github/workflows/eb-articles.yml'
   schedule:
     - cron: '29 3 */2 * *'
   workflow_dispatch:
@@ -49,7 +53,7 @@ jobs:
           PY
 
       - name: Generate E&B article without publishing (manual safe test)
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
