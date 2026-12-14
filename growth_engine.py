@@ -496,6 +496,9 @@ def public_checks(blog, posts, sample=6):
     for path in ("robots.txt", "sitemap.xml"):
         try:
             r = get(base + path)
+            if r.status_code != 200:   # Blogger occasionally answers 404/429 to rapid requests; look once more
+                time.sleep(4)
+                r = get(base + path)
             note = ""
             if path == "sitemap.xml" and r.ok:
                 note = f", {len(re.findall(r'<loc>', r.text))} <loc> entries"
