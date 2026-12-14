@@ -820,7 +820,36 @@ def fmt_date(d, lang):
 def build_html(a, links, lang, related, today, image_url="", image_credit=""):
     t, e = TXT[lang], html.escape
     rtl = lang == "ur"
-    side = "right" if rtl else "left"
+    if rtl:
+        # Urdu typography and direction are supplied by the Blogger theme.
+        # Keep all generated markup semantic: no classes, CSS or inline font overrides.
+        body = re.sub(r"\s(?:class|style|dir|lang)\s*=\s*(['"]).*?\1", "", a["body_html"], flags=re.I | re.S)
+        body = re.sub(r"<h1\b[^>]*>.*?</h1\s*>", "", body, flags=re.I | re.S)
+        body = re.sub(r"<h3\b([^>]*)>", "<h2>", body, flags=re.I)
+        body = re.sub(r"</h3\s*>", "</h2>", body, flags=re.I)
+        intro = '<p><strong>' + e(t["answer"]) + ':</strong> ' + e(a["answer"]) + '</p>'
+        facts = ""
+        if a["key_facts"]:
+            facts = '<h2>' + e(t["facts"]) + '</h2><ul>' + "".join('<li>' + e(f) + '</li>' for f in a["key_facts"]) + '</ul>'
+        photo = ""
+        if image_url:
+            photo = '<figure><img src="' + e(image_url, quote=True) + '" alt="' + e(a.get("image_alt") or a["title"], quote=True) + '"><figcaption>' + e(image_credit or "Source publisher") + '</figcaption></figure>'
+        faq = ""
+        if a["faq"]:
+            faq = '<h2>' + e(t["faq"]) + '</h2>' + "".join('<h2>' + e(f["q"]) + '</h2><p>' + e(f["a"]) + '</p>' for f in a["faq"])
+        rel = ""
+        if related:
+            rel = '<h2>' + e(t["related"]) + '</h2>' + "".join('<p><a href="' + e(u, quote=True) + '">' + e(ti) + '</a></p>' for ti,u in related)
+        src = ""
+        if links:
+            src = '<h2>' + e(t["sources"]) + '</h2>' + "".join('<p><a href="' + e(u, quote=True) + '">' + e(n) + '</a></p>' for n,u in links)
+        # First rendered element is a paragraph; photo is deliberately after the opening paragraph.
+        first_p = re.search(r"<p\b[^>]*>.*?</p\s*>", body, flags=re.I | re.S)
+        if first_p:
+            body = body[:first_p.end()] + photo + body[first_p.end():]
+            photo = ""
+        return intro + body + photo + facts + faq + rel + src
+    side = "left"
     head = body_font = UR_FONT if rtl else None
     if not rtl:
         head, body_font = EN_HEAD, EN_BODY
