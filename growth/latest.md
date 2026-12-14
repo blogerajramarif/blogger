@@ -1,9 +1,9 @@
-# Growth report - 2026-12-14 21:06 UTC
+# Growth report - 2026-12-14 21:08 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 26 | mode: APPLY
 
 ## 1. SEO / GEO audit of live posts
-Average score: 69/100 | EN-UR pairs found: 12
+Average score: 72/100 | EN-UR pairs found: 12
 
 - 48/100 [en] Why Identifying the Correct Primary Payer Remains a Persistent Challen - title length: keep the title between 25 and 65 characters; no H1 in body: remove H1 from the body; cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles
 - 56/100 [en] Pakistan Is Sending Children to School. Is It Preparing Them for an AI - title length: keep the title between 25 and 65 characters; no H1 in body: remove H1 from the body; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
@@ -19,23 +19,17 @@ Average score: 69/100 | EN-UR pairs found: 12
 - 72/100 [ur] سرائبی ہتھیار کار فیکٹری دھماکہ: 7 ہلاک، 1,300 زخمی - image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
 - 72/100 [ur] شہزادی ڈائنا کا ریوینج ڈریس: خریدار سامنے آگیا - image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
 - 72/100 [ur] اسرائیل کا نیا وزیر اعظم: گادی ایزنکوت نے عہدہ سنبھالا - image alt text: 1 image(s) without alt text; internal links: link to related articles; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
-- 74/100 [ur] سابق کینیڈین وزیراعظم پال مارٹن کا انتقال، عمر 88 سال - internal links: link to related articles; FAQ block: add Q&A for AI answer engines; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
+- 74/100 [ur] اسکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ رٹّا، نمبر اور خالی ذہن - internal links: link to related articles; FAQ block: add Q&A for AI answer engines; schema markup: add JSON-LD schema; language counterpart linked: link the English and Urdu versions
 
-Most common gaps: internal links (26), schema markup (26), language counterpart linked (24), FAQ block (10), image alt text (9)
+Most common gaps: internal links (26), schema markup (20), language counterpart linked (18), FAQ block (10), image alt text (9)
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: سابق کینیڈین وزیراعظم پال مارٹن کا انتقال، عمر 88 سال (schema kept: True)
-- updated: Northwest China Earthquake Kills at Least 61 (schema kept: True)
-- updated: شمال مغربی چین میں زلزلہ: 61 افراد جاں بحق (schema kept: True)
-- updated: Former Canadian PM Paul Martin Dies at Age 88 (schema kept: True)
-- updated: صومالی ایئرلائنز کی پروازیں بحال (schema kept: True)
-- updated: Somali Airlines Relaunches Flights (schema kept: True)
-- queued for next run: اسکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ رٹّا، نمبر اور خالی ذہن
-- queued for next run: Rote Memorisation, High Scores, and Empty Minds: The Illusio
-- queued for next run: سکول جا رہے ہیں، سیکھ کیا رہے ہیں؟
-- queued for next run: Pakistan Is Sending Children to School. Is It Preparing Them
-- queued for next run: Why Identifying the Correct Primary Payer Remains a Persiste
-- queued for next run: Puigdemont Returns to Spain
+- updated: اسکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ رٹّا، نمبر اور خالی ذہن (schema kept: True)
+- updated: Rote Memorisation, High Scores, and Empty Minds: The Illusion of Learn (schema kept: True)
+- updated: سکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ (schema kept: True)
+- updated: Pakistan Is Sending Children to School. Is It Preparing Them for an AI (schema kept: True)
+- updated: Why Identifying the Correct Primary Payer Remains a Persistent Challen (schema kept: True)
+- updated: Puigdemont Returns to Spain (schema kept: True)
 - queued for next run: پگدمونٹ کا اسپین واپس آنا
 - queued for next run: غزہ میں نوزائیدہ بچہ حملے کے بعد بچا لیا گیا
 - queued for next run: Ukraine Russia ceasefire: Holiday truce talks amid rising at
@@ -61,7 +55,7 @@ Most common gaps: internal links (26), schema markup (26), language counterpart 
 
 ## 5. Traffic and rendered-page health
 - Blogger page views: {'ALL_TIME': 60, 'THIRTY_DAYS': 60, 'SEVEN_DAYS': 57}
-- robots.txt: HTTP 404
+- robots.txt: HTTP 200
 - sitemap.xml: HTTP 200, 26 <loc> entries
 - https://pakdestroyededucation.blogspot.com/2026/12/88.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=1; h1=1
 - https://pakdestroyededucation.blogspot.com/2026/12/northwest-china-earthquake-kills-at.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=2; h1=1
