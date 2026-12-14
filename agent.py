@@ -1314,7 +1314,7 @@ def build_eb_article_html(title, description, body, publish_date):
 <div class="ebx-shell">
  <header class="ebx-top"><div class="ebx-brand">E<span>&amp;</span>B</div><div class="ebx-product">E&amp;B – The Payer Order Engine</div></header>
  <div class="ebx-kicker">Healthcare Technology &amp; Innovation</div>
- <h1 class="ebx-title">{safe_title}</h1>
+
  <p class="ebx-deck">{safe_desc}</p>
  <div class="ebx-meta"><span> E&amp;B Editorial</span><span>{date_label}</span><span>US Healthcare</span></div>
  <div class="ebx-hero"><img src="{hero_image}" alt="Modern healthcare technology and digital information systems" loading="eager"><div class="ebx-hero-label">Clearer insight. Smarter coordination. Better-informed billing workflows.</div></div>
