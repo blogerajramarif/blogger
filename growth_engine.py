@@ -96,7 +96,7 @@ def fetch_live_posts(service, blog_id):
     posts, token = [], None
     while True:
         r = service.posts().list(blogId=blog_id, status=["LIVE"], fetchBodies=True, maxResults=100,
-                                 orderBy="published", pageToken=token).execute()
+                                 orderBy="PUBLISHED", pageToken=token).execute()
         posts += r.get("items", [])
         token = r.get("nextPageToken")
         if not token:
