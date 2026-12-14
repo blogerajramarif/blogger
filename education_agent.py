@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Independent Pakistan Education Reality & Skills Reform Blogger stream."""
+# REWRITE-EDUCATION-FEATURE: next live feature uses the AI-era editorial framework.
 import argparse, datetime, html, json, re
 from pathlib import Path
 import requests
