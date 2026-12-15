@@ -23,8 +23,13 @@ class Watchdog(unittest.TestCase):
         self.assertFalse(w.decide(r, U(15, 5, 30), U(15, 6, 17)))  # already started today
         self.assertTrue(w.decide(r, None, U(15, 6)))
 
-    def test_failed_run_still_counts_as_started(self):
-        self.assertFalse(w.decide(w.RULES["pakistan-education.yml"], U(15, 4, 50), U(15, 9)))
+    def test_failed_education_run_is_retried_only_after_quota_reset_and_not_in_a_loop(self):
+        r = w.RULES["pakistan-education.yml"]
+        self.assertFalse(w.decide(r, U(15, 5, 50), U(15, 6, 30)))            # failed, quota not reset yet
+        self.assertTrue(w.decide(r, U(15, 5, 50), U(15, 8, 17)))             # after reset, 2h+ since failure
+        self.assertFalse(w.decide(r, U(15, 8, 20), U(15, 9, 17)))            # tried 1h ago: wait
+        self.assertFalse(w.decide(r, U(15, 8, 20), U(15, 9, 17), U(15, 8, 40)))  # success today: stop
+        self.assertFalse(w.decide(r, U(15, 5, 50), U(15, 19, 30)))           # too late in the day
 
 
 if __name__ == "__main__":
