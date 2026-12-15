@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Schedule watchdog. GitHub often starts cron runs hours late or skips them. This checks every ~30 minutes
 whether each publisher has started when it should, and if not, starts the EXISTING publisher workflow
-(it never publishes anything itself). A run that started and failed counts as started, so there are no retry loops.
+(it never publishes anything itself). A run that started and failed counts as started, so there are no retry loops; a cancelled (replaced) one does not.
 The publishers' own duplicate guards still apply."""
 import datetime as dt
 import json
@@ -31,10 +31,13 @@ def decide(rule, last_created, now):
 
 
 def last_run(wf):
-    out = subprocess.run(["gh", "run", "list", "--repo", REPO, "--workflow", wf, "--limit", "1",
-                          "--json", "createdAt"], capture_output=True, text=True, check=True).stdout
-    rows = json.loads(out or "[]")
-    return dt.datetime.fromisoformat(rows[0]["createdAt"].replace("Z", "+00:00")) if rows else None
+    """Newest run that really started. Cancelled runs (a queued run replaced by a newer one) do not count."""
+    out = subprocess.run(["gh", "run", "list", "--repo", REPO, "--workflow", wf, "--limit", "10",
+                          "--json", "createdAt,conclusion"], capture_output=True, text=True, check=True).stdout
+    for row in json.loads(out or "[]"):
+        if row.get("conclusion") not in ("cancelled", "skipped"):
+            return dt.datetime.fromisoformat(row["createdAt"].replace("Z", "+00:00"))
+    return None
 
 
 def main():
