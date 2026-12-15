@@ -11,9 +11,8 @@ import sys
 REPO = "blogerajramarif/blogger"
 # workflow file -> rule
 RULES = {
-    "world-environment-news.yml": {"kind": "every", "hours": 5, "window_utc": (3, 19)},   # 08:00-00:30 Pakistan time
     "pakistan-education.yml": {"kind": "daily", "after_utc": (5, 30)},                      # 10:30 Pakistan time
-    "eb-articles.yml": {"kind": "every", "hours": 50, "window_utc": (3, 19)},
+    "eb-articles.yml": {"kind": "every", "hours": 26, "window_utc": (4, 19)},               # daily
 }
 
 

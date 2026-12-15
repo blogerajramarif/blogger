@@ -7,14 +7,14 @@ U = lambda d, h, m=0: dt.datetime(2026, 12, d, h, m, tzinfo=dt.timezone.utc)
 
 
 class Watchdog(unittest.TestCase):
-    def test_world_overdue_inside_window(self):
-        self.assertTrue(w.decide(w.RULES["world-environment-news.yml"], U(14, 18), U(15, 5)))
+    def test_eb_daily_overdue_and_recent(self):
+        r = w.RULES["eb-articles.yml"]
+        self.assertTrue(w.decide(r, U(14, 3), U(15, 7)))
+        self.assertFalse(w.decide(r, U(15, 3, 40), U(15, 7)))
+        self.assertFalse(w.decide(r, U(14, 3), U(15, 21)))   # not at night Pakistan time
 
-    def test_world_recent_run_is_left_alone(self):
-        self.assertFalse(w.decide(w.RULES["world-environment-news.yml"], U(15, 2), U(15, 5)))
-
-    def test_world_not_started_at_night_pakistan_time(self):
-        self.assertFalse(w.decide(w.RULES["world-environment-news.yml"], U(14, 10), U(15, 21)))
+    def test_news_workflow_is_gone(self):
+        self.assertNotIn("world-environment-news.yml", w.RULES)
 
     def test_education_waits_until_slot_then_starts_once(self):
         r = w.RULES["pakistan-education.yml"]
