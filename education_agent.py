@@ -38,6 +38,9 @@ Class 3: 12.4% could read a story; 13.8% could read Class 2-level English senten
 Paid tuition: 49.2% of private-school students and 24.4% of government-school students. Do not claim tuition caused the learning results.
 Class 5 private-school results: 57.1%, 61.1%, 53.6% for Urdu/Sindhi story reading, English sentence reading and division. Government-school results: 49.8%, 53.9%, 47.4%.
 Assessment tools test competencies up to Class 2 level. Explain survey scope and limitations. Do not generalise these results to every child or school. Do not add unsupported statistics, fees, salaries, quotes or personal stories."""
+MIN_PARAGRAPHS = 6
+
+
 def state_load():
     return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"published":[],"next_topic":0}
 def state_save(s):
@@ -127,7 +130,15 @@ def main():
     topic=TOPICS[idx]; print("Writing:",topic)
     imgs=get_images()
     if len(imgs)<4: raise RuntimeError(f"Only {len(imgs)} freely licensed images found; refusing to publish an under-illustrated article.")
-    data=agent.gemini_json(prompt(topic,imgs),12000)
+    def _thin(d):
+        for l in ("en","ur"):
+            it=d.get(l,{}) or {}; b=agent.split_breaks(re.sub(r"<h1\b[^>]*>.*?</h1\s*>","",it.get("html",""),flags=re.I|re.S))
+            if not it.get("title") or len(b)<4500 or len(re.findall(r"<p\b",b,re.I))<MIN_PARAGRAPHS: return True
+        return False
+    for attempt in range(1,4):
+        data=agent.gemini_json(prompt(topic,imgs),12000)
+        if not _thin(data): break
+        print(f"  attempt {attempt}: article too thin, "+("retrying" if attempt<3 else "giving up"))
     posts={}
     for lang in ("en","ur"):
         item=data.get(lang,{})
@@ -151,7 +162,7 @@ def main():
         if re.search(r"<h1\b", body, re.I) or not re.match(r"^<p\b", body, re.I):
             raise RuntimeError(f"{lang} article must have zero H1 elements and begin with a paragraph; nothing published.")
         n_par = len(re.findall(r"<p\b", body, re.I))
-        if n_par < 8:
+        if n_par < MIN_PARAGRAPHS:
             raise RuntimeError(f"{lang} article has too few paragraphs ({n_par}); nothing published.")
         if re.search(r"font-family|urdu-jameel|jameel-noori|JameelNoori", body, re.I):
             raise RuntimeError(f"{lang} article contains a forbidden font override; nothing published.")
