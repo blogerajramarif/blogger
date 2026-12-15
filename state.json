@@ -12,7 +12,8 @@
     "Eritrea visa ban dispute",
     "Death of former Canadian Prime Minister Paul Martin",
     "Northwest China earthquake",
-    "Somalia national airline resumes flights after 35 years"
+    "Somalia national airline resumes flights after 35 years",
+    "Israel's new government launches October 7 inquiry"
   ],
   "pairs": [
     {
@@ -241,6 +242,29 @@
           "35 سال کے طویل وقفے کے بعد صومالی ایئرلائنز نے اپنی پروازیں دوبارہ شروع کر دی ہیں۔ دارالحکومت موغادیشو سے نیروبی کے لیے افتتاحی پرواز روانہ کی گئی۔ تفصیلات جانیے: [LINK]"
         ]
       }
+    },
+    {
+      "en": "7194582816709664723",
+      "ur": "2548457538186855571",
+      "linked": false,
+      "topic": "Israel's new government launches October 7 inquiry",
+      "slug": "Israel-s-new-government-launches-October",
+      "kw_en": [
+        "Israel Oct 7 inquiry"
+      ],
+      "kw_ur": [
+        "اسرائیل 7 اکتوبر تحقیقات"
+      ],
+      "social": {
+        "en": [
+          "Israel's new government launches an inquiry into the October 7, 2023 attack, sparking sharp political debate. #Israel #MiddleEast [LINK]",
+          "Israel's new cabinet has approved a state commission of inquiry to investigate the security and intelligence failures surrounding the October 7 attack. While families of victims welcomed the move, former Prime Minister Netanyahu criticized it as a political whitewash. [LINK]"
+        ],
+        "ur": [
+          "اسرائیل کی نئی حکومت نے 7 اکتوبر کے حملے کی تحقیقات کے لیے ریاستی کمیشن کی منظوری دے دی ہے۔ #اسرائیل #خبریں [LINK]",
+          "اسرائیل کی نئی کابینہ نے 7 اکتوبر کے حملے کے اسباب جاننے کے لیے تحقیقاتی کمیشن قائم کر دیا ہے۔ متاثرہ خاندانوں نے اس کا خیرمقدم کیا جبکہ سابق وزیر اعظم نیتن یاہو نے اس کی مخالفت کی ہے۔ [LINK]"
+        ]
+      }
     }
   ],
   "used": [
@@ -282,6 +306,18 @@
       "titles": [
         "Somalia's national airline takes off again after 35 years on the ground",
         "Somalia’s national airline takes off again 35 years after outbreak of civil war"
+      ]
+    },
+    {
+      "d": "2026-12-15",
+      "topic": "Israel's new government launches October 7 inquiry",
+      "links": [
+        "https://www.bbc.co.uk/news/articles/cm930evq1nv1o?at_medium=RSS&at_campaign=rss",
+        "https://www.npr.org/2026/12/14/nx-s1-6078064/israels-new-govt-oct-7-inquiry"
+      ],
+      "titles": [
+        "Israel's new cabinet approves inquiry into 7 October 2023 attack",
+        "Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry"
       ]
     }
   ]
