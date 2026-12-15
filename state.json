@@ -13,7 +13,8 @@
     "Death of former Canadian Prime Minister Paul Martin",
     "Northwest China earthquake",
     "Somalia national airline resumes flights after 35 years",
-    "Israel's new government launches October 7 inquiry"
+    "Israel's new government launches October 7 inquiry",
+    "US signs trade deals at G20 summit"
   ],
   "pairs": [
     {
@@ -265,6 +266,29 @@
           "اسرائیل کی نئی کابینہ نے 7 اکتوبر کے حملے کے اسباب جاننے کے لیے تحقیقاتی کمیشن قائم کر دیا ہے۔ متاثرہ خاندانوں نے اس کا خیرمقدم کیا جبکہ سابق وزیر اعظم نیتن یاہو نے اس کی مخالفت کی ہے۔ [LINK]"
         ]
       }
+    },
+    {
+      "en": "721594017327795002",
+      "ur": "2204282704790131080",
+      "linked": false,
+      "topic": "US signs trade deals at G20 summit",
+      "slug": "US-signs-trade-deals-at-G20-summit",
+      "kw_en": [
+        "US signs trade deals"
+      ],
+      "kw_ur": [
+        "US signs trade deals"
+      ],
+      "social": {
+        "en": [
+          "US President Donald Trump announces major interim trade agreements with India and Vietnam at the G20 summit in Miami. #USG20Trade #GlobalTrade [LINK]",
+          "The US has announced significant interim trade deals with India and Vietnam on the sidelines of the G20 summit in Miami. These agreements involve billions in economic exchanges and aircraft purchases. [LINK]"
+        ],
+        "ur": [
+          "امریکہ نے میامی میں جی ٹوئنٹی اجلاس کے دوران بھارت اور ویتنام کے ساتھ نئے تجارتی معاہدوں کا اعلان کر دیا۔ #USG20Trade #UrduNews [LINK]",
+          "امریکی صدر ڈونلڈ ٹرمپ نے بھارت اور ویتنام کے ساتھ اربوں ڈالر کے عبوری تجارتی معاہدوں کا اعلان کر دیا ہے۔ ان معاہدوں میں طیاروں کی خریداری اور ٹیرف میں نرمی شامل ہے۔ [LINK]"
+        ]
+      }
     }
   ],
   "used": [
@@ -318,6 +342,20 @@
       "titles": [
         "Israel's new cabinet approves inquiry into 7 October 2023 attack",
         "Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry"
+      ]
+    },
+    {
+      "d": "2026-12-15",
+      "topic": "US signs trade deals at G20 summit",
+      "links": [
+        "https://www.bbc.co.uk/news/articles/cm62pex2d7q0o?at_medium=RSS&at_campaign=rss",
+        "https://www.bbc.co.uk/news/videos/c9143dddyrlno?at_medium=RSS&at_campaign=rss",
+        "https://www.aljazeera.com/video/newsfeed/2026/12/15/india-and-us-sign-500bn-trade-deal?traffic_source=rss"
+      ],
+      "titles": [
+        "US signs trade deals with Vietnam and India at G20",
+        "Diplomacy and Trump branding collide at G20 summit",
+        "India and US sign $500bn trade deal"
       ]
     }
   ],
