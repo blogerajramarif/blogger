@@ -28,5 +28,15 @@
    "THIRTY_DAYS": 63,
    "SEVEN_DAYS": 60
   }
+ },
+ {
+  "date": "2026-12-17",
+  "live_posts": 36,
+  "avg_seo_geo_score": 81.6,
+  "blogger_pageviews": {
+   "ALL_TIME": 66,
+   "THIRTY_DAYS": 66,
+   "SEVEN_DAYS": 63
+  }
  }
 ]
