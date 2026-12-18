@@ -14,7 +14,7 @@ Commands:
   python agent.py hub --dry-run        # preview the healthcare technology page locally
   python agent.py hub                  # create the permanent Blogger page as a draft
 """
-import os, re, sys, json, html, time, base64, shutil, datetime, argparse
+import os, re, sys, json, html, time, hashlib, base64, shutil, datetime, argparse
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -1238,20 +1238,67 @@ EB_TOPICS = [
     "Why identifying the correct primary payer is still difficult for medical practices",
     "Eligibility verification versus determining the correct billing order",
     "How coordination of benefits information can create conflicting records",
-    "Understanding Medicare Secondary Payer considerations in medical billing workflows",
+    "Medicare Secondary Payer considerations in everyday medical billing workflows",
     "Why evidence and explainable rules matter in payer-order decisions",
     "How practice-management calendar workflows can reduce duplicate data entry",
-    "When payer information is incomplete: distinguishing verification from a clear outcome",
+    "When payer information is incomplete: verification versus a clear outcome",
     "The role of clearinghouse connectivity in modern eligibility workflows",
-    "How medical billing teams can approach payer-order discrepancies systematically",
+    "How billing teams can approach payer-order discrepancies systematically",
     "What an explainable payer-order engine is designed to do",
+    "The hidden cost of billing the wrong payer first, from a workflow point of view",
+    "Dependent children covered by two plans: how the commonly used birthday-rule approach fits in, and where it does not",
+    "Reading a 271 eligibility response: what it can and cannot tell a billing team",
+    "Batch eligibility checks before the schedule fills: why timing matters",
+    "Patients with Medicare and employer coverage: questions front-desk staff should ask",
+    "ESRD and the coordination period: why general rules need verification",
+    "Stale insurance data: how outdated coverage records slip into claims",
+    "Individual versus group NPI in eligibility requests: why the choice matters",
+    "Service type codes in eligibility checks: broad inquiry versus specific benefits",
+    "A checklist for front-desk insurance verification that actually gets used",
+    "Denials that start at registration: tracing claim problems back to intake",
+    "Why two staff members can reach two different payer-order answers",
+    "Auditing payer-order decisions: what evidence should a practice keep",
+    "Rules-based decision support versus black-box AI in billing",
+    "Workers' compensation, auto and liability coverage: when health insurance may not be primary",
+    "Medicare Advantage and Original Medicare: confusion points for eligibility checks",
+    "Small practices and eligibility: automation without an enterprise budget",
+    "What to do when two payers both claim to be secondary",
+    "How scheduling data can feed eligibility checks without re-keying",
+    "Turning payer-order exceptions into a short daily work queue",
+    "COB questionnaires: the patient-facing step that prevents rework",
+    "Clearinghouse rejections versus payer denials: knowing which problem you have",
+    "Retroactive coverage changes and how they upset billing order",
+    "Medicaid as payer of last resort: workflow implications for practices",
+    "Dual coverage in pediatrics: handling separated and blended families",
+    "Telehealth visits and eligibility verification: what changes and what does not",
+    "Measuring the quality of eligibility workflows without inventing numbers",
+    "Explainability: why billing staff trust a decision they can trace",
+    "Handoffs between front desk and billing: where payer-order information gets lost",
+    "Building a payer-order knowledge base inside a small practice",
+]
+
+TITLE_STYLES = [
+    "a numbered list headline, e.g. '7 ... that ...' (use a real number that fits the content)",
+    "a sharp question a billing manager would actually ask",
+    "a myth-busting headline ('The ... myth that ...')",
+    "a mistake-focused headline ('... mistakes that quietly ...')",
+    "a how-to / step-by-step headline with a concrete outcome",
+    "a checklist headline ('The ... checklist for ...')",
+    "a contrast headline ('X vs Y: ...')",
+    "a bold-claim headline that the article then qualifies honestly",
 ]
 
 
-def eb_article_prompt(topic):
+def eb_recent_titles(history, n=30):
+    return [h.get("title", "") for h in history[-n:] if h.get("title")]
+
+
+def eb_article_prompt(topic, style="", recent=None):
+    import editorial
     return f"""You are the editorial writer for a professional US healthcare technology publication. Write one original, useful, substantial English-language article focused on E&B – The Payer Order Engine and the real operational problem it addresses.
 
 ARTICLE ANGLE: {topic}
+HEADLINE STYLE FOR THIS ARTICLE: {style or "specific and concrete"}
 DATE: {datetime.date.today().isoformat()}
 
 PRODUCT FACTS YOU MAY USE (do not go beyond these facts):
@@ -1277,22 +1324,24 @@ EDITORIAL RULES:
 - Product evidence: Stedi connectivity and batch processing have been demonstrated by the founder; describe this as a demonstration, not a production deployment or customer implementation. PMS calendar integration is planned unless a specific live integration is confirmed. Never imply all integrations are currently operational.
 - If a precise legal or regulatory point cannot be stated confidently from the prompt, qualify it, explain that the case requires verification against current official guidance and plan terms, or omit the detail. Do not invent citations, quotations, statutes, dates or thresholds.
 - Avoid repetitive keyword stuffing. Use US healthcare terminology and spelling.
-- Write 900-1,200 words with an engaging title, a concise 2-sentence introduction, 4-6 useful H2 sections, and a practical conclusion. The Blogger post title is displayed separately: never repeat it in body_html, never use H1, and begin body_html directly with the first <p>. Do not begin with an H2/H3.
+- HEADLINE: 40-62 characters, specific, concrete, with a clear payoff for the reader. Never start with Understanding, Why, How, What, The role of, A guide, Exploring or Navigating. It must be clearly different from these recent headlines:\n{editorial.recent_block(recent or [])}\n- Write 900-1,200 words with a concise 2-sentence introduction that hooks the reader, 4-6 useful H2 sections, and a practical conclusion. The Blogger post title is displayed separately: never repeat it in body_html, never use H1, and begin body_html directly with the first <p>. Do not begin with an H2/H3.
 - Include a section explaining how E&B approaches the problem, but do not make the entire article an advertisement.
 - Include a short “About E&B” paragraph near the end with the website link.
 - Return clean HTML using only <p>, <h2>, <h3>, <ul>, <li>, <strong>, and <a> tags. No CSS, scripts, markdown fences or tables.
-- Return JSON only in this exact shape: {{"title":"...","meta_description":"...","body_html":"...","labels":["..."],"social_post":"..."}}
+- "thumb_headline": 3-7 punchy words for the thumbnail image (not the full title), e.g. "WRONG PAYER, DENIED CLAIM". "thumb_kicker": 1-3 words topic tag.
+- "images": exactly 3 illustration briefs (hero first). Each prompt is a vivid English scene description for an AI image generator: concept art, abstract or symbolic, modern healthcare-technology mood, documents, shield, network, flow diagrams as shapes; NO text, NO letters, NO people's faces. "caption" is a short plain-English caption.
+- Return JSON only in this exact shape: {{"title":"...","meta_description":"...","body_html":"...","labels":["..."],"social_post":"...","thumb_headline":"...","thumb_kicker":"...","images":[{{"prompt":"...","caption":"..."}},{{"prompt":"...","caption":"..."}},{{"prompt":"...","caption":"..."}}]}}
 """
 
 
 
-def build_eb_article_html(title, description, body, publish_date):
+def build_eb_article_html(title, description, body, publish_date, hero_src=None, hero_alt=""):
     """Shared premium editorial identity for every E&B Blogger article and preview."""
     safe_title = html.escape(title)
     safe_desc = html.escape(description or "US healthcare technology and payer coordination insights.", quote=True)
     date_label = publish_date.strftime("%B %d, %Y")
-    # A stable, remotely hosted editorial image; the vivid gradient remains as a visual fallback.
-    hero_image = "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=2000&q=90"
+    hero_image = hero_src or ""
+    hero_alt = html.escape(hero_alt or title, quote=True)
     return f'''
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
@@ -1306,9 +1355,9 @@ def build_eb_article_html(title, description, body, publish_date):
 .ebx-deck{{max-width:820px;margin:0 0 24px;color:#d5e5f3;font-size:18px;line-height:1.65;}}
 .ebx-meta{{display:flex;flex-wrap:wrap;gap:12px 22px;margin-bottom:28px;color:#a9c5da;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;}}
 .ebx-hero{{position:relative;overflow:hidden;min-height:300px;border-radius:22px;background:linear-gradient(120deg,#00a77b 0%,#087caa 45%,#182e75 100%);box-shadow:0 24px 70px rgba(0,0,0,.35);}}
-.ebx-hero img{{display:block;width:100%;height:390px;object-fit:cover;opacity:.72;mix-blend-mode:screen;}}
-.ebx-hero:after{{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,17,34,.72),rgba(3,17,34,.08) 75%),linear-gradient(0deg,rgba(3,17,34,.34),transparent 60%);pointer-events:none;}}
+.ebx-hero img{{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;}}
 .ebx-hero-label{{position:absolute;z-index:1;left:30px;bottom:26px;max-width:520px;color:#fff;font-size:clamp(19px,3vw,30px);font-weight:800;line-height:1.15;letter-spacing:-.7px;}}
+.ebx-article figure.ai-figure{{margin:34px 0;padding:0}}.ebx-article figure.ai-figure img{{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;box-shadow:0 12px 34px rgba(7,21,38,.25)}}.ebx-article figcaption{{margin-top:10px;font-size:13px;line-height:1.5;color:#5b6e82;text-align:center}}
 .ebx-article{{max-width:860px;margin:34px auto 0;padding:clamp(24px,5vw,58px);border-radius:22px;background:#fff;color:#14243a;box-shadow:0 24px 70px rgba(0,0,0,.22);font-size:17px;line-height:1.85;}}
 .ebx-article p{{margin:0 0 22px;color:#34465c;}}
 .ebx-article h2{{margin:42px 0 14px;padding-left:16px;border-left:5px solid #12b98b;color:#0b2945;font-family:'Manrope','DM Sans',Arial,sans-serif;font-size:clamp(23px,3vw,31px);line-height:1.2;font-weight:800;letter-spacing:-.7px;}}
@@ -1319,7 +1368,7 @@ def build_eb_article_html(title, description, body, publish_date):
 .ebx-article a{{color:#008e70;font-weight:700;text-decoration-thickness:1px;text-underline-offset:3px;}}
 .ebx-footer{{max-width:860px;margin:26px auto 0;padding:22px 26px;border:1px solid rgba(104,240,195,.28);border-radius:18px;background:rgba(3,17,34,.42);color:#c6d9e8;font-size:13px;line-height:1.7;}}
 .ebx-footer strong{{color:#fff;}}
-@media(max-width:640px){{.ebx-shell{{padding:18px 13px 42px}}.ebx-brand{{font-size:29px}}.ebx-product{{max-width:190px;font-size:9px;letter-spacing:1.3px}}.ebx-hero img{{height:250px}}.ebx-article{{margin-top:20px;border-radius:16px;padding:24px 19px;font-size:16px}}.ebx-title{{letter-spacing:-1.4px}}}}
+@media(max-width:640px){{.ebx-shell{{padding:18px 13px 42px}}.ebx-brand{{font-size:29px}}.ebx-product{{max-width:190px;font-size:9px;letter-spacing:1.3px}}.ebx-article{{margin-top:20px;border-radius:16px;padding:24px 19px;font-size:16px}}.ebx-title{{letter-spacing:-1.4px}}}}
 </style>
 <div class="ebx-shell">
  <header class="ebx-top"><div class="ebx-brand">E<span>&amp;</span>B</div><div class="ebx-product">E&amp;B – The Payer Order Engine</div></header>
@@ -1327,7 +1376,7 @@ def build_eb_article_html(title, description, body, publish_date):
 
  <p class="ebx-deck">{safe_desc}</p>
  <div class="ebx-meta"><span> E&amp;B Editorial</span><span>{date_label}</span><span>US Healthcare</span></div>
- <div class="ebx-hero"><img src="{hero_image}" alt="Modern healthcare technology and digital information systems" loading="eager"><div class="ebx-hero-label">Clearer insight. Smarter coordination. Better-informed billing workflows.</div></div>
+ <div class="ebx-hero"><img src="{hero_image}" alt="{hero_alt}" loading="eager"></div>
  <main class="ebx-article">{body}</main>
  <footer class="ebx-footer"><strong>E&amp;B – The Payer Order Engine</strong><br>Developing an evidence-led approach to eligibility, coverage coordination and payer-order analysis. <a href="{EB_SITE}">Explore E&amp;B</a>.<br><br>Editorial note: E&amp;B is a developing technology product. Capabilities and integrations depend on implementation, partner access and validation. This article is informational and does not replace payer determinations, official guidance or professional billing judgment.</footer>
 </div>'''
@@ -1343,17 +1392,20 @@ def cmd_eb_article(args):
         except ValueError:
             pass
     if not args.dry_run and last_date == today and not args.force:
-        sys.exit("An E&B article is already recorded for today. No duplicate was created.")
-    if not args.dry_run and last_date and (today - last_date).days < 2 and not args.force:
-        sys.exit(f"The last E&B article was {last_date.isoformat()}. The 2-day interval has not elapsed; no post created.")
+        print("An E&B article is already recorded for today. No duplicate was created (nothing to do).")
+        return
 
-    topic_index = len(history) % len(EB_TOPICS)
+    n = (int(history[-1].get("n", len(history) - 1)) + 1) if history else 0
+    topic_index = n % len(EB_TOPICS)
     topic = EB_TOPICS[topic_index]
     recent_topics = [x.get("topic", "") for x in history[-len(EB_TOPICS):]]
     if topic in recent_topics and len(history) < len(EB_TOPICS):
         topic = EB_TOPICS[(topic_index + len(recent_topics)) % len(EB_TOPICS)]
-    print(f"Generating E&B article: {topic}")
-    data = gemini_json(eb_article_prompt(topic), 7000)
+    import editorial, visuals
+    style = TITLE_STYLES[n % len(TITLE_STYLES)]
+    recent = eb_recent_titles(history)
+    print(f"Generating E&B article: {topic}\n  headline style: {style}")
+    data = gemini_json(eb_article_prompt(topic, style, recent), 8000)
     if not isinstance(data, dict):
         raise RuntimeError("The AI response was not a JSON object.")
     title = _txt(data.get("title"))
@@ -1364,14 +1416,48 @@ def cmd_eb_article(args):
                        "Secondary Payer rules, and clearer billing workflows for medical practices.")
     if not title or len(body) < 1200:
         raise RuntimeError("The generated article is incomplete; nothing was published. Try again later.")
+    print("  first-draft headline problems:", editorial.title_problems(title, recent) or "none")
+    title, body, edited = editorial.polish(
+        title, body, "en", recent,
+        rules="Keep the cautious wording about E&B (is designed to / aims to / is being developed to) and never add claims about customers, savings or live integrations.")
+    body = enforce_body_contract(body, title)
+    print(f"  final headline: {title}  (edited={edited})")
     if "e-and-b-the-payer-order-engine.vercel.app" not in body:
         body += f'<p><strong>About E&amp;B:</strong> E&amp;B – The Payer Order Engine is being developed to help US medical practices and billing teams understand payer-order and coverage-coordination complexity. <a href="{EB_SITE}">Learn more about E&amp;B</a>.</p>'
+
+    # ---- AI illustrations + bombastic thumbnail (new posts only)
+    briefs = [x for x in (data.get("images") or []) if isinstance(x, dict) and _txt(x.get("prompt"))][:3]
+    fallback_prompts = [f"abstract concept art for a healthcare billing technology article titled '{title}', glowing shield, flowing data streams, documents",
+                        "two insurance cards and a flowing arrow showing which comes first, symbolic concept art",
+                        "clean digital workflow connecting a calendar, a medical document and a verification checkmark, concept art"]
+    while len(briefs) < 3:
+        briefs.append({"prompt": fallback_prompts[len(briefs)], "caption": "Concept illustration"})
+    seed = int(hashlib.sha1(title.encode()).hexdigest()[:6], 16)
+    ims = []
+    for i, b in enumerate(briefs):
+        print(f"  generating image {i + 1}/3 ...")
+        ims.append(visuals.ai_image(_txt(b["prompt"]), seed + i * 17, "eb"))
+    headline = _txt(data.get("thumb_headline")) or title
+    if len(headline.split()) > 9:
+        headline = " ".join(headline.split()[:8])
+    thumb = visuals.make_thumbnail(ims[0][0], headline, "en", _txt(data.get("thumb_kicker")) or "Medical billing",
+                                   "E&B · Healthcare Technology", "eb")
+    named = [(title + "-thumb", thumb), (title + "-fig1", ims[1][0]), (title + "-fig2", ims[2][0])]
+    img_paths = visuals.save_images(named, today)
+    if args.dry_run:
+        urls = [visuals.data_uri(p) for p in img_paths]
+    else:
+        urls = visuals.publish_images(img_paths)
+    caps = [("AI-generated illustration: " + _txt(b.get("caption"))).rstrip(". ") + "." for b in briefs]
+    figs = [visuals.figure_html(urls[1], briefs[1]["prompt"][:120], caps[1]),
+            visuals.figure_html(urls[2], briefs[2]["prompt"][:120], caps[2])]
+    body = visuals.distribute_figures(body, figs)
     labels = clean_labels(["E&B", "Healthcare Technology", "Medical Billing", "Payer Coordination"] + data.get("labels", []), 9)
     preview_dir = BASE / "preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
     safe = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:65] or "eb-article"
     preview_file = preview_dir / f"eb-{today.isoformat()}-{safe}.html"
-    article_html = build_eb_article_html(title, description, body, today)
+    article_html = build_eb_article_html(title, description, body, today, urls[0], title)
     preview_file.write_text(
         "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
         f"<title>{html.escape(title)}</title><meta name='description' content='{html.escape(description, quote=True)}'></head>"
@@ -1386,7 +1472,7 @@ def cmd_eb_article(args):
         blogId=BLOG_ID, isDraft=not args.publish,
         body={"kind": "blogger#post", "title": title, "content": article_html, "labels": labels}
     ).execute()
-    record = {"date": today.isoformat(), "topic": topic, "title": title,
+    record = {"date": today.isoformat(), "n": n, "topic": topic, "title": title,
               "post_id": post.get("id"), "url": post.get("url"), "status": post.get("status", "UNKNOWN")}
     history.append(record)
     state["eb_articles"] = history[-100:]

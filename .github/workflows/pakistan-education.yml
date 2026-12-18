@@ -39,6 +39,8 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Image libraries (Urdu text shaping, fonts)
+        run: sudo apt-get install -y --no-install-recommends libraqm0 fonts-dejavu-core
       - name: Validate education publisher on code changes
         if: github.event_name == 'push'
         run: python -m py_compile education_agent.py

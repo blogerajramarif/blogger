@@ -34,6 +34,8 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Image libraries (Urdu text shaping, fonts)
+        run: sudo apt-get install -y --no-install-recommends libraqm0 fonts-dejavu-core
 
       - name: Restore Blogger authorisation
         env:
