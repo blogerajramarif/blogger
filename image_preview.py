@@ -11,3 +11,7 @@ for i, (pal, prompt, _t, head, lang) in enumerate(jobs):
     print(i, "source:", src, "urdu ok:" , visuals.can_render_urdu())
     im.save(out / f"raw-{i}.jpg", quality=85)
     visuals.make_thumbnail(im, head, lang, "Preview", "Brand", pal).save(out / f"thumb-{i}-{src}.jpg", quality=88)
+
+# hosting test: commit one small image to images/ and prove it is publicly reachable
+paths = visuals.save_images([("hosting-test", visuals.generated_art(5, "eb").resize((640, 360)))])
+print("HOSTED:", visuals.publish_images(paths))
