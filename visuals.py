@@ -17,9 +17,13 @@ IMAGES_DIR = BASE / "images"
 REPO = os.environ.get("GITHUB_REPOSITORY", "blogerajramarif/blogger")
 W, H = 1280, 720
 HF_TOKEN = os.environ.get("HF_TOKEN", "").strip()
+CF_ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+CF_TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+TOGETHER_KEY = os.environ.get("TOGETHER_API_KEY", "").strip()
+POLL_TOKEN = os.environ.get("POLLINATIONS_TOKEN", "").strip()
 
 STYLE = ("premium editorial illustration, cinematic lighting, rich saturated colours, dramatic depth, "
-         "ultra detailed, sharp focus, no text, no letters, no logos, no watermark, no close-up faces")
+         "ultra detailed, sharp focus, no text, no letters, no logos, no watermark, no people, no person, no face, no character")
 
 PALETTES = {  # (dark, mid, accent)
     "eb": ((6, 21, 38), (8, 124, 170), (39, 224, 161)),
@@ -45,10 +49,38 @@ def _decode(data):
 def _pollinations(prompt, seed, model):
     url = (f"https://image.pollinations.ai/prompt/{quote(prompt)}"
            f"?width={W}&height={H}&model={model}&nologo=true&enhance=true&seed={seed}")
-    r = requests.get(url, timeout=150, headers={"User-Agent": "Mozilla/5.0 (BloggerEditorial)"})
+    hdr = {"User-Agent": "Mozilla/5.0 (BloggerEditorial)"}
+    if POLL_TOKEN:
+        hdr["Authorization"] = f"Bearer {POLL_TOKEN}"
+    r = requests.get(url, timeout=150, headers=hdr)
     if r.status_code != 200 or "image" not in r.headers.get("content-type", ""):
         raise RuntimeError(f"pollinations {model} -> {r.status_code}")
-    return _decode(r.content)
+    im = _decode(r.content)
+    if im is not None:  # anonymous tier stamps a corner badge: crop it away
+        im = im.crop((0, 0, im.width, int(im.height * 0.92)))
+    return im
+
+
+def _cloudflare(prompt, seed):
+    if not (CF_ACCOUNT and CF_TOKEN):
+        return None
+    r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+                      headers={"Authorization": f"Bearer {CF_TOKEN}"}, json={"prompt": prompt[:2000], "steps": 8}, timeout=150)
+    if r.status_code != 200:
+        raise RuntimeError(f"cloudflare -> {r.status_code} {r.text[:120]}")
+    return _decode(base64.b64decode(r.json()["result"]["image"]))
+
+
+def _together(prompt, seed):
+    if not TOGETHER_KEY:
+        return None
+    r = requests.post("https://api.together.xyz/v1/images/generations",
+                      headers={"Authorization": f"Bearer {TOGETHER_KEY}"},
+                      json={"model": "black-forest-labs/FLUX.1-schnell-Free", "prompt": prompt, "width": W, "height": H,
+                            "steps": 4, "seed": seed, "n": 1, "response_format": "b64_json"}, timeout=150)
+    if r.status_code != 200:
+        raise RuntimeError(f"together -> {r.status_code} {r.text[:120]}")
+    return _decode(base64.b64decode(r.json()["data"][0]["b64_json"]))
 
 
 def _huggingface(prompt, seed):
@@ -99,8 +131,8 @@ def generated_art(seed, palette="eb"):
 def ai_image(prompt, seed, palette="eb"):
     """Returns (PIL image, source) where source is 'ai' or 'generated'."""
     full = f"{prompt}, {STYLE}"
-    attempts = [lambda s: _pollinations(full, s, "flux"), lambda s: _pollinations(full, s + 1, "flux"),
-                lambda s: _huggingface(full, s), lambda s: _pollinations(full, s + 2, "turbo")]
+    attempts = [lambda s: _cloudflare(full, s), lambda s: _together(full, s), lambda s: _huggingface(full, s),
+                lambda s: _pollinations(full, s, "flux"), lambda s: _pollinations(full, s + 1, "turbo")]
     for i, fn in enumerate(attempts):
         try:
             im = fn(seed)
@@ -108,7 +140,7 @@ def ai_image(prompt, seed, palette="eb"):
                 return cover(im), "ai"
         except Exception as ex:
             print(f"  ! image attempt {i + 1} failed: {ex}")
-            time.sleep(4)
+            time.sleep(2)
     print("  ! all AI image services failed; using generated artwork")
     return generated_art(seed, palette), "generated"
 
