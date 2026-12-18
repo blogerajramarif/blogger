@@ -305,10 +305,11 @@ def publish_images(paths):
     if _git("diff", "--cached", "--quiet", check=False).returncode != 0:
         _git("commit", "-m", f"Add article images {datetime.date.today().isoformat()} [skip ci]")
     for i in range(1, 6):
-        r = _git("pull", "--rebase", "origin", "main", check=False)
+        r = _git("pull", "--rebase", "--autostash", "origin", "main", check=False)
         r2 = _git("push", "origin", "HEAD:main", check=False) if r.returncode == 0 else r
         if r.returncode == 0 and r2.returncode == 0:
             break
+        print(f"  ! push attempt {i} failed: {(r2.stderr or r.stderr).strip()[:300]}")
         time.sleep(i * 5)
     else:
         raise RuntimeError("could not push article images to the repository")
