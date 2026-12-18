@@ -278,9 +278,12 @@ def data_uri(path):
 
 
 def _git(*a, check=True):
-    return subprocess.run(["git", "-c", "user.name=github-actions[bot]",
-                           "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", *a],
-                          cwd=BASE, check=check, capture_output=True, text=True)
+    r = subprocess.run(["git", "-c", "user.name=github-actions[bot]",
+                        "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", *a],
+                       cwd=BASE, capture_output=True, text=True)
+    if check and r.returncode:
+        raise RuntimeError(f"git {a[0]} failed: {r.stderr.strip()[:300]}")
+    return r
 
 
 def _url_ok(url):
