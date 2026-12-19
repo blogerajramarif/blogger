@@ -1,0 +1,48 @@
+name: Verify live page (screenshots)
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Page URL'
+        required: true
+permissions:
+  contents: write
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright requests && playwright install --with-deps chromium
+      - name: Screenshot and check
+        run: |
+          python - <<'PY'
+          import re, requests, os
+          from playwright.sync_api import sync_playwright
+          url = "${{ inputs.url }}"
+          os.makedirs('previews', exist_ok=True)
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              ctx = b.new_context(viewport={'width': 390, 'height': 800}, device_scale_factor=1, is_mobile=True)
+              pg = ctx.new_page(); pg.goto(url, wait_until='networkidle', timeout=90000)
+              pg.wait_for_timeout(3000)
+              info = pg.evaluate("""() => ({title: document.title, h1: (document.querySelector('h1,h3.post-title')||{}).innerText,
+                 desc: (document.querySelector('meta[name=description]')||{}).content, og: (document.querySelector('meta[property="og:image"]')||{}).content,
+                 imgs: [...document.querySelectorAll('.post-body img')].map(i=>[i.src, i.naturalWidth]),
+                 font: getComputedStyle(document.querySelector('.post-body')||document.body).fontFamily,
+                 jsonld: document.querySelectorAll('script[type="application/ld+json"]').length})""")
+              print(info)
+              name = re.sub(r'[^a-z0-9]+', '-', url.lower())[-40:]
+              pg.screenshot(path=f'previews/live-{name}-top.png', clip={'x':0,'y':0,'width':390,'height':2400}, full_page=True)
+              b.close()
+          PY
+      - name: Save screenshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add previews
+          git commit -m 'Live page screenshots [skip ci]' || true
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep $((i*5)); done
