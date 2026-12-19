@@ -36,6 +36,8 @@ ARABIC = re.compile(r"[؀-ۿ]")
 STOP = set("the and for with from that this have has had will was were are not but its into over after about what when who "
            "how why new says said say amid more than their they them his her out one two all can could would year years "
            "today now news live latest update updates first last your you our can does did".split())
+RICH_FROM = "2026-12-18"  # richer schema/E-E-A-T block only for posts published from this date; older posts keep their current block
+POLICY_TITLE = "About this blog and editorial policy"
 T = {
     "en": {"related": "Related reading", "alt": "اردو میں پڑھیں", "altlang": "ur"},
     "ur": {"related": "مزید پڑھیں", "alt": "Read in English", "altlang": "en"},
@@ -216,7 +218,11 @@ def related_for(post, posts, limit=3):
     return [q for _, _, q in scored[:limit]]
 
 
-def jsonld(post, blog, twin, faq):
+def is_rich(post):
+    return (post.get("published") or "")[:10] >= RICH_FROM
+
+
+def jsonld(post, blog, twin, faq, st=None):
     lang = lang_of(post)
     desc = description_of(post["content"])
     art = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": post["title"][:110],
@@ -234,6 +240,35 @@ def jsonld(post, blog, twin, faq):
         art["workTranslation"] = {"@type": "BlogPosting", "url": twin["url"], "inLanguage": lang_of(twin),
                                   "headline": twin["title"][:110]}
     docs = [art]
+    if is_rich(post):  # entity / AI-retrieval / breadcrumb / E-E-A-T signals (new posts only)
+        text = strip_tags(BLOCK_RE.sub("", post["content"]))
+        words = len(text.split())
+        labels = [l for l in (post.get("labels") or []) if l]
+        art.update({"isAccessibleForFree": True, "wordCount": words,
+                    "timeRequired": f"PT{max(1, round(words / 200))}M",
+                    "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".post-title", ".post-body p:first-of-type"]},
+                    "copyrightHolder": {"@type": "Organization", "name": blog["name"]},
+                    "abstract": desc})
+        if labels:
+            art["articleSection"] = labels[0]
+            art["about"] = [{"@type": "Thing", "name": l} for l in labels[:5]]
+        if img:
+            art["thumbnailUrl"] = img
+            art["image"] = [{"@type": "ImageObject", "url": img, "caption": post["title"][:110]}]
+        if st and st.get("policy_url"):
+            art["publishingPrinciples"] = st["policy_url"]
+        if any(l.lower() in ("true story", "urdu novel", "urdu stories") for l in labels):
+            art["genre"] = "Urdu literary fiction inspired by a true story"
+        crumbs = [{"@type": "ListItem", "position": 1, "name": blog["name"], "item": blog["url"]}]
+        if labels:
+            crumbs.append({"@type": "ListItem", "position": 2, "name": labels[0],
+                           "item": blog["url"] + "search/label/" + requests.utils.quote(labels[0])})
+        crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": post["title"][:110], "item": post["url"]})
+        docs.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs})
+        docs.append({"@context": "https://schema.org", "@type": "WebSite", "name": blog["name"], "url": blog["url"],
+                     "inLanguage": ["en", "ur"],
+                     "potentialAction": {"@type": "SearchAction", "target": blog["url"] + "search?q={search_term_string}",
+                                         "query-input": "required name=search_term_string"}})
     if faq:
         docs.append({"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": lang,
                      "mainEntity": [{"@type": "Question", "name": q,
@@ -268,8 +303,11 @@ def build_block(post, posts, blog, pairs, st):
     if rel:
         lis = "".join(f'<li><a href="{html.escape(q["url"], quote=True)}">{html.escape(q["title"])}</a></li>' for q in rel)
         parts.append(f'<h2>{T[lang]["related"]}</h2><ul>{lis}</ul>')
+    if is_rich(post) and st.get("policy_url"):
+        lab = "ادارتی پالیسی اور اس بلاگ کے بارے میں" if lang == "ur" else "About this blog and editorial policy"
+        parts.append(f'<p><small><a href="{html.escape(st["policy_url"], quote=True)}">{lab}</a></small></p>')
     if not st.get("schema_stripped"):
-        parts.append(jsonld({**post, "content": c}, blog, twin, extract_faq(c)))
+        parts.append(jsonld({**post, "content": c}, blog, twin, extract_faq(c), st))
     if not parts:
         return ""
     wrap = f'<div dir="{"ltr" if lang == "en" else "rtl"}">' + "".join(parts) + "</div>"
@@ -616,6 +654,7 @@ def main():
     rep += ["", "Most common gaps: " + (", ".join(f"{k} ({v})" for k, v in issue_count.most_common(5)) or "none"), ""]
 
     if want("fix"):
+        rep += ["## 1b. Trust page (E-E-A-T)"] + ["- " + l for l in ensure_policy_page(service, agent.BLOG_ID, st, args.apply)] + [""]
         rep.append("## 2. Fixes (alt text, schema, EN-UR links, internal links)")
         done = 0
         for p in sorted(posts, key=lambda p: p.get("published", ""), reverse=True):
@@ -676,6 +715,44 @@ def main():
         st["last_run"] = now().isoformat()
         save_state(st)
     print(text)
+
+
+POLICY_HTML = """<p>This blog publishes long-form English and Urdu articles on Pakistani education, healthcare billing technology, and Urdu fiction and true-story writing.</p>
+<h2>How articles are made</h2>
+<p>Many articles are drafted with the help of AI tools and then passed through an automated editing step that checks structure, grammar, links and headline quality. Statements about facts, figures and laws should cite a named, linkable source in the article. Stories published as fiction or as true-story-inspired fiction say so clearly, and names and identifying details are changed to protect real people.</p>
+<h2>Sources and accuracy</h2>
+<p>We prefer primary and official sources. Where numbers are given, the source is named. If a source cannot be confirmed, the claim is left out or clearly marked as uncertain.</p>
+<h2>Corrections</h2>
+<p>If you find an error, tell us in the comments of the article. Verified corrections are made in the article itself and the update date changes accordingly.</p>
+<h2>Images</h2>
+<p>Illustrations are either AI-generated or original artwork and are labelled as such. They are not photographs of real events unless stated.</p>
+<h2>Medical and health information</h2>
+<p>Health and billing content is general information for education, not medical, legal or financial advice. Consult a qualified professional for decisions that affect you.</p>
+<h2>Independence</h2>
+<p>The blog is independent. Product mentions (for example E&amp;B) are labelled and describe intended capabilities carefully.</p>"""
+
+
+def ensure_policy_page(service, blog_id, st, apply):
+    """Creates one trust page (about + editorial standards + corrections) if it does not exist. Never edits other pages."""
+    try:
+        pages = service.pages().list(blogId=blog_id, fetchBodies=False).execute().get("items", [])
+        if not isinstance(pages, list):
+            pages = []
+    except Exception as ex:
+        return [f"pages list failed: {str(ex)[:120]}"]
+    for p in pages:
+        if p.get("title") == POLICY_TITLE:
+            st["policy_url"] = p.get("url") if isinstance(p.get("url"), str) else st.get("policy_url")
+            return [f"trust page exists: {p.get('url')}"]
+    if not apply:
+        return ["WOULD create trust page: " + POLICY_TITLE]
+    try:
+        p = service.pages().insert(blogId=blog_id, isDraft=False,
+                                   body={"title": POLICY_TITLE, "content": POLICY_HTML}).execute()
+        st["policy_url"] = p.get("url") if isinstance(p.get("url"), str) else st.get("policy_url")
+        return [f"created trust page: {p.get('url')}"]
+    except Exception as ex:
+        return [f"could not create trust page: {str(ex)[:150]}"]
 
 
 def new_without_schema(content):

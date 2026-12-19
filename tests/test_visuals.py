@@ -157,3 +157,17 @@ def QuotaOut():
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RichSchema(unittest.TestCase):
+    def test_new_posts_get_rich_schema_old_do_not(self):
+        import growth_engine as g
+        blog = {"name": "B", "url": "https://b.example/", "id": "1"}
+        base = {"title": "T" * 30, "url": "https://b.example/p.html", "labels": ["Urdu Novel", "True Story"],
+                "content": "<p>" + "word " * 120 + "</p><img src='https://x/y.jpg'>", "updated": "2026-12-19T00:00:00Z"}
+        new = g.jsonld({**base, "published": "2026-12-19T01:00:00Z"}, blog, None, [], {"policy_url": "https://b.example/p/policy.html"})
+        old = g.jsonld({**base, "published": "2026-11-01T01:00:00Z"}, blog, None, [])
+        for k in ("BreadcrumbList", "WebSite", "speakable", "ImageObject", "publishingPrinciples", "SearchAction"):
+            self.assertIn(k, new)
+            self.assertNotIn(k, old)
+        self.assertEqual(old.count("application/ld+json"), 1)
