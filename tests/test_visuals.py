@@ -133,17 +133,23 @@ class Streams(unittest.TestCase):
         self.assertEqual(page.count('class="ai-figure"'), 2)
         self.assertNotIn("unsplash", page)
 
-    def test_eb_daily_no_two_day_block(self):
+    def test_eb_every_second_day_guard(self):
         today = datetime.date.today()
-        yday = (today - datetime.timedelta(days=1)).isoformat()
-        st = {"eb_articles": [{"date": yday, "n": 0, "title": "Yesterday"}]}
-        called = []
-        with mock.patch.object(agent, "load_state", return_value=st), \
-             mock.patch.object(agent, "gemini_json", side_effect=lambda *a, **k: called.append(1) or (_ for _ in ()).throw(RuntimeError("reached AI"))), \
-             redirect_stdout(io.StringIO()):
-            with self.assertRaises(RuntimeError):
-                agent.cmd_eb_article(argparse.Namespace(dry_run=False, publish=True, force=False))
-        self.assertTrue(called)  # guard passed: a post from yesterday must not block today
+        def run(days_ago):
+            d = (today - datetime.timedelta(days=days_ago)).isoformat()
+            st = {"eb_articles": [{"date": d, "n": 0, "title": "Old"}]}
+            called = []
+            def boom(*a, **k):
+                called.append(1); raise RuntimeError("reached AI")
+            with mock.patch.object(agent, "load_state", return_value=st), \
+                 mock.patch.object(agent, "gemini_json", side_effect=boom), redirect_stdout(io.StringIO()):
+                try:
+                    agent.cmd_eb_article(argparse.Namespace(dry_run=False, publish=True, force=False))
+                except RuntimeError:
+                    pass
+            return bool(called)
+        self.assertFalse(run(1))   # yesterday blocks
+        self.assertTrue(run(2))    # two days ago publishes
 
     def test_eb_same_day_is_clean_exit(self):
         st = {"eb_articles": [{"date": datetime.date.today().isoformat(), "n": 0, "title": "Today"}]}

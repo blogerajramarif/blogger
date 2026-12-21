@@ -11,8 +11,8 @@ import sys
 REPO = "blogerajramarif/blogger"
 # workflow file -> rule
 RULES = {
-    "pakistan-education.yml": {"kind": "daily", "after_utc": (5, 30)},                      # 10:30 Pakistan time
-    "eb-articles.yml": {"kind": "every", "hours": 26, "window_utc": (4, 19)},               # daily
+    "pakistan-education.yml": {"kind": "every_n", "hours": 47, "retry_hours": 2, "window_utc": (5, 19)},  # every 2nd day
+    "eb-articles.yml": {"kind": "every_n", "hours": 47, "retry_hours": 2, "window_utc": (4, 19)},         # every 2nd day
 }
 
 
@@ -20,6 +20,10 @@ def decide(rule, last_created, now, last_success=None):
     """True when the workflow should be started now. last_created: datetime of newest run (any event) or None."""
     if rule.get("window_utc") and not (rule["window_utc"][0] <= now.hour < rule["window_utc"][1]):
         return False
+    if rule["kind"] == "every_n":
+        if last_success and (now - last_success) < dt.timedelta(hours=rule["hours"]):
+            return False                  # published (or ran OK) less than ~2 days ago
+        return last_created is None or (now - last_created) >= dt.timedelta(hours=rule["retry_hours"])
     if rule["kind"] == "every":
         return last_created is None or (now - last_created) >= dt.timedelta(hours=rule["hours"])
     h, m = rule["after_utc"]

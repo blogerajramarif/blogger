@@ -92,7 +92,10 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--dry-run",action="store_true"); ap.add_argument("--publish",action="store_true"); ap.add_argument("--force",action="store_true")
     args=ap.parse_args(); st=state_load(); today=datetime.date.today().isoformat()
-    if st["published"] and st["published"][-1].get("date")==today and not args.force: print("Today's Pakistan education article is already recorded; duplicate blocked (nothing to do)."); return
+    if st["published"] and not args.force:
+        try: gap=(datetime.date.fromisoformat(today)-datetime.date.fromisoformat(st["published"][-1].get("date",""))).days
+        except ValueError: gap=99
+        if gap<2: print("Last Pakistan education article was under 2 days ago; publishing every 2nd day, nothing to do."); return
     idx=0 if not st["published"] else int(st.get("next_topic",1))%len(TOPICS)
     topic=TOPICS[idx]; print("Writing:",topic)
     recent={"en":[x.get("en_title","") for x in st["published"][-25:]],"ur":[x.get("ur_title","") for x in st["published"][-25:]]}

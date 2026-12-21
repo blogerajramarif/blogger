@@ -214,44 +214,45 @@ def make_thumbnail(bg, headline, lang="en", kicker="", brand="", palette="eb"):
         od.line([(x, 0), (x, H)], fill=dark + (int(120 * max(0, 0.55 - edge) / 0.55),))
     im = Image.alpha_composite(im, ov)
     d = ImageDraw.Draw(im)
-    pad = 70
+    # SAFE ZONE: Blogger lists/home pages crop thumbnails to a centred square, and social cards crop top/bottom.
+    # Keep every word inside the central 680px column and between y=70..650 so nothing is ever cut off.
+    pad = 300
     max_w = W - 2 * pad
-    # headline font auto-fit
     text = headline.strip()
     kw = {"direction": "rtl", "language": "ur"} if rtl else {}
-    size = 112
-    while size > 44:
+    size = 104
+    while size > 40:
         font = ImageFont.truetype(urdu_font_path(), size) if rtl else latin_font(size)
         lines = _wrap(d, text if rtl else text.upper(), font, max_w, rtl)
         lh = int(size * (1.75 if rtl else 1.12))
-        if len(lines) <= (3 if rtl else 4) and len(lines) * lh <= H * 0.56:
+        widest = max(d.textlength(l, font=font, **kw) for l in lines)
+        if len(lines) <= (4 if rtl else 5) and len(lines) * lh <= 360 and widest <= max_w:
             break
         size -= 4
     total = len(lines) * lh
-    y = H - 110 - total
-    # accent bar
-    bx = W - pad - 140 if rtl else pad
-    d.rounded_rectangle([bx, y - 26, bx + 140, y - 16], radius=5, fill=acc)
+    y = H - 135 - total
+    d.rounded_rectangle([W // 2 - 70, y - 26, W // 2 + 70, y - 16], radius=5, fill=acc)
     for i, line in enumerate(lines):
         yy = y + i * lh
         w = d.textlength(line, font=font, **kw)
-        x = (W - pad - w) if rtl else pad
+        x = (W - w) / 2
         color = acc if i == len(lines) - 1 and len(lines) > 1 else (255, 255, 255)
         d.text((x + 3, yy + 4), line, font=font, fill=(0, 0, 0, 200), **kw)  # shadow
         d.text((x, yy), line, font=font, fill=color, **kw)
-    # kicker pill (Latin, top)
     if kicker:
-        kf = latin_font(26)
+        kf = latin_font(24)
         k = kicker.upper()
         kw_ = d.textlength(k, font=kf)
-        kx = (W - pad - kw_ - 44) if rtl else pad
-        d.rounded_rectangle([kx, 52, kx + kw_ + 44, 104], radius=26, fill=acc + (235,))
-        d.text((kx + 22, 62), k, font=kf, fill=dark)
+        if kw_ > max_w - 44:
+            kf = latin_font(20)
+            kw_ = d.textlength(k, font=kf)
+        kx = (W - kw_ - 44) / 2
+        d.rounded_rectangle([kx, 76, kx + kw_ + 44, 122], radius=23, fill=acc + (235,))
+        d.text((kx + 22, 84), k, font=kf, fill=dark)
     if brand:
-        bf = latin_font(24)
+        bf = latin_font(22)
         bw = d.textlength(brand, font=bf)
-        bxx = pad if rtl else W - pad - bw
-        d.text((bxx, H - 62), brand, font=bf, fill=(220, 232, 244))
+        d.text(((W - bw) / 2, H - 100), brand, font=bf, fill=(220, 232, 244))
     return im.convert("RGB")
 
 
