@@ -29,14 +29,16 @@ def main():
     imgs = [("thumb", thumb)] + [(f"fig{i}", ims[i][0]) for i in (1, 2)]
     paths = visuals.save_images([(f"{a.slug}-{n}", im) for n, im in imgs])
     urls = [visuals.data_uri(p) for p in paths] if not a.publish else visuals.publish_images(paths)
-    def fig(url, b, cap, eager=False):
+    def fig(url, b, cap, eager=False, src="ai"):
+        if src != "ai" and cap.startswith("AI-generated illustration:"):
+            cap = "Illustration:" + cap[len("AI-generated illustration:"):]
         c = f"<figcaption>{html.escape(cap)}</figcaption>" if cap else ""
         return (f'<figure><img src="{url}" alt="{html.escape(b["alt"], quote=True)}" width="1280" height="720" '
                 f'{"" if eager else "loading=\"lazy\" "}>{c}</figure>')
     body = (d / "body.html").read_text(encoding="utf-8")
     body = (body.replace("{{HERO}}", fig(urls[0], m["images"][0], "", True))
-                .replace("{{FIG1}}", fig(urls[1], m["images"][1], m["images"][1]["caption"]))
-                .replace("{{FIG2}}", fig(urls[2], m["images"][2], m["images"][2]["caption"])))
+                .replace("{{FIG1}}", fig(urls[1], m["images"][1], m["images"][1]["caption"], src=ims[1][1]))
+                .replace("{{FIG2}}", fig(urls[2], m["images"][2], m["images"][2]["caption"], src=ims[2][1])))
     css = (d / "style.css").read_text(encoding="utf-8")
     out = f"<style>{css}</style>\n{body}"
     (BASE / "preview").mkdir(exist_ok=True)
