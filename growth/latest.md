@@ -1,4 +1,4 @@
-# Growth report - 2026-12-21 08:02 UTC
+# Growth report - 2026-12-21 19:28 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 45 | mode: APPLY
 
@@ -27,15 +27,9 @@ Most common gaps: internal links (44), FAQ block (24), substance (words) (9), ti
 - trust page exists: https://pakdestroyededucation.blogspot.com/p/about-this-blog-and-editorial-policy.html
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: Australia's Healthcare Data Is Being Fed Into AI. The Human Safeguards (schema kept: True)
-- updated: 13 Years of Silence: A True-Story Urdu Novel on Marriage (schema kept: True)
-- updated: ایسا مقدر کون چاہے گا؟ تیرہ برس کی خاموشی کی سچی کہانی (اردو ناول) (schema kept: True)
-- updated: UK Imposes Eritrea Visa Ban Amid Standoff (schema kept: True)
-- updated: سرائبی ہتھیار کار فیکٹری دھماکہ: 7 ہلاک، 1,300 زخمی (schema kept: True)
-- updated: Israel new prime minister: Gadi Eisenkot takes office (schema kept: True)
-- queued for next run: اسرائیل کا نیا وزیر اعظم: گادی ایزنکوت نے عہدہ سنبھالا
-- queued for next run: ملبوری مسجد پر حملہ: ایک جان کا نقصان
-- queued for next run: Milwaukee Mosque Shooting: Targeted Attack Claims One Life
+- updated: اسرائیل کا نیا وزیر اعظم: گادی ایزنکوت نے عہدہ سنبھالا (schema kept: True)
+- updated: ملبوری مسجد پر حملہ: ایک جان کا نقصان (schema kept: True)
+- updated: Milwaukee Mosque Shooting: Targeted Attack Claims One Life (schema kept: True)
 
 ## 3. Content distribution
 - telegram: not configured (secrets missing) - skipped
@@ -46,15 +40,15 @@ Most common gaps: internal links (44), FAQ block (24), substance (words) (9), ti
 - Search Console: NOT CONFIGURED. Add secret GSC_SERVICE_ACCOUNT_JSON (or GSC_TOKEN_JSON) - see growth/SETUP.md.
 
 ## 5. Traffic and rendered-page health
-- Blogger page views: {'ALL_TIME': 78, 'THIRTY_DAYS': 78, 'SEVEN_DAYS': 18}
-- robots.txt: HTTP 404
+- Blogger page views: {'ALL_TIME': 80, 'THIRTY_DAYS': 80, 'SEVEN_DAYS': 20}
+- robots.txt: HTTP 200
 - sitemap.xml: HTTP 200, 45 <loc> entries
-- https://pakdestroyededucation.blogspot.com/2026/12/australias-healthcare-data-is-being-fed.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_43.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/can-57m-pakistani-schools-teach-ai.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/msp-compliance-4-hidden-billing-traps.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/13-years-of-silence-true-story-urdu.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_19.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/australias-healthcare-data-is-being-fed.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=4; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_43.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/can-57m-pakistani-schools-teach-ai.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/msp-compliance-4-hidden-billing-traps.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/13-years-of-silence-true-story-urdu.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=4; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_19.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=4; og:description=NO; h1=1
 
 ## 6. Backlinks (legitimate outreach only)
 - no new English articles needing a kit
