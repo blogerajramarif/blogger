@@ -1,0 +1,14 @@
+{
+ "slug": "au-healthcare-ai",
+ "title": "Australia's Healthcare Data Is Being Fed Into AI. The Human Safeguards Have Disappeared.",
+ "labels": ["Australia", "Healthcare AI", "Patient Privacy", "Digital Health", "Cybersecurity", "Medical Transcription", "Privacy Act", "TGA", "Opinion"],
+ "thumb_headline": "PATIENT DATA IS FEEDING AI. WHO IS PROTECTING IT?",
+ "thumb_kicker": "Insider warning · Australia",
+ "thumb_brand": "Healthcare AI & Privacy",
+ "palette": "alert",
+ "images": [
+  {"prompt": "dark cinematic hospital corridor at night with glowing red warning light, translucent digital padlock cracking apart, streams of blue data flowing out of a clinic computer into a cloud", "alt": "Cracked digital padlock over a hospital corridor with data streaming into the cloud", "caption": ""},
+  {"prompt": "an empty office desk with an old headset and a foot pedal for medical transcription under a single dim lamp, dust, symbolic loss of a profession, moody concept art", "alt": "Empty transcription desk with a headset and foot pedal under a dim lamp", "caption": "AI-generated illustration: the desks that used to belong to medical transcriptionists."},
+  {"prompt": "a large glowing network of connected servers and clinic computers with several red breach points spreading through it, dark background, cybersecurity concept art", "alt": "Network of connected systems with red breach points spreading", "caption": "AI-generated illustration: interconnected systems create many doors, not one."}
+ ]
+}

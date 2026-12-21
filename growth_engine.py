@@ -257,6 +257,17 @@ def jsonld(post, blog, twin, faq, st=None):
             art["image"] = [{"@type": "ImageObject", "url": img, "caption": post["title"][:110]}]
         if st and st.get("policy_url"):
             art["publishingPrinciples"] = st["policy_url"]
+        if any(l.lower() == "australia" for l in labels):  # regional targeting signals
+            art["inLanguage"] = "en-AU"
+            art["contentLocation"] = {"@type": "Country", "name": "Australia"}
+            art["audience"] = {"@type": "Audience", "geographicArea": {"@type": "Country", "name": "Australia"}}
+        ents = {"TGA": ("Therapeutic Goods Administration", "https://www.tga.gov.au/"),
+                "OAIC": ("Office of the Australian Information Commissioner", "https://www.oaic.gov.au/"),
+                "Australian Digital Health Agency": ("Australian Digital Health Agency", "https://www.digitalhealth.gov.au/"),
+                "Digital Rights Watch": ("Digital Rights Watch", "https://digitalrightswatch.org.au/")}
+        ment = [{"@type": "Organization", "name": n, "url": u} for k, (n, u) in ents.items() if k in text]
+        if ment:
+            art["mentions"] = ment
         if any(l.lower() in ("true story", "urdu novel", "urdu stories") for l in labels):
             art["genre"] = "Urdu literary fiction inspired by a true story"
         crumbs = [{"@type": "ListItem", "position": 1, "name": blog["name"], "item": blog["url"]}]

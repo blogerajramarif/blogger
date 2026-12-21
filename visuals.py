@@ -28,6 +28,7 @@ STYLE = ("premium editorial illustration, cinematic lighting, rich saturated col
 PALETTES = {  # (dark, mid, accent)
     "eb": ((6, 21, 38), (8, 124, 170), (39, 224, 161)),
     "edu": ((20, 18, 40), (150, 60, 40), (255, 190, 70)),
+    "alert": ((14, 6, 24), (170, 18, 52), (255, 190, 30)),
 }
 
 DEJAVU = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
