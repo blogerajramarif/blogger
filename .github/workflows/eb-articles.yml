@@ -2,7 +2,7 @@ name: E&B Healthcare Articles
 
 on:
   schedule:
-    - cron: '29 3 2-30/2 * *'
+    - cron: '29 3 */3 * *'
   workflow_dispatch:
     inputs:
       dry_run:

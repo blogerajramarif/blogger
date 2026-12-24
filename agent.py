@@ -1391,8 +1391,8 @@ def cmd_eb_article(args):
             last_date = datetime.date.fromisoformat(history[-1].get("date", ""))
         except ValueError:
             pass
-    if not args.dry_run and last_date and (today - last_date).days < 2 and not args.force:
-        print(f"Last E&B article was {last_date}; publishing every 2nd day, so nothing to do today.")
+    if not args.dry_run and last_date and (today - last_date).days < 3 and not args.force:
+        print(f"Last E&B article was {last_date}; publishing every 3rd day, so nothing to do today.")
         return
 
     n = (int(history[-1].get("n", len(history) - 1)) + 1) if history else 0

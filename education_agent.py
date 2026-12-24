@@ -95,7 +95,7 @@ def main():
     if st["published"] and not args.force:
         try: gap=(datetime.date.fromisoformat(today)-datetime.date.fromisoformat(st["published"][-1].get("date",""))).days
         except ValueError: gap=99
-        if gap<2: print("Last Pakistan education article was under 2 days ago; publishing every 2nd day, nothing to do."); return
+        if gap<3: print("Last Pakistan education article was under 3 days ago; publishing every 3rd day, nothing to do."); return
     idx=0 if not st["published"] else int(st.get("next_topic",1))%len(TOPICS)
     topic=TOPICS[idx]; print("Writing:",topic)
     recent={"en":[x.get("en_title","") for x in st["published"][-25:]],"ur":[x.get("ur_title","") for x in st["published"][-25:]]}

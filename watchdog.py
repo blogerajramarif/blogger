@@ -11,8 +11,8 @@ import sys
 REPO = "blogerajramarif/blogger"
 # workflow file -> rule
 RULES = {
-    "pakistan-education.yml": {"kind": "every_n", "hours": 47, "retry_hours": 2, "window_utc": (5, 19)},  # every 2nd day
-    "eb-articles.yml": {"kind": "every_n", "hours": 47, "retry_hours": 2, "window_utc": (4, 19)},         # every 2nd day
+    "pakistan-education.yml": {"kind": "every_n", "hours": 71, "retry_hours": 2, "window_utc": (5, 19)},  # every 3rd day
+    "eb-articles.yml": {"kind": "every_n", "hours": 71, "retry_hours": 2, "window_utc": (4, 19)},         # every 3rd day
 }
 
 
@@ -22,7 +22,7 @@ def decide(rule, last_created, now, last_success=None):
         return False
     if rule["kind"] == "every_n":
         if last_success and (now - last_success) < dt.timedelta(hours=rule["hours"]):
-            return False                  # published (or ran OK) less than ~2 days ago
+            return False                  # published (or ran OK) less than ~3 days ago
         return last_created is None or (now - last_created) >= dt.timedelta(hours=rule["retry_hours"])
     if rule["kind"] == "every":
         return last_created is None or (now - last_created) >= dt.timedelta(hours=rule["hours"])

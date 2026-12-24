@@ -133,7 +133,7 @@ class Streams(unittest.TestCase):
         self.assertEqual(page.count('class="ai-figure"'), 2)
         self.assertNotIn("unsplash", page)
 
-    def test_eb_every_second_day_guard(self):
+    def test_eb_every_third_day_guard(self):
         today = datetime.date.today()
         def run(days_ago):
             d = (today - datetime.timedelta(days=days_ago)).isoformat()
@@ -148,8 +148,9 @@ class Streams(unittest.TestCase):
                 except RuntimeError:
                     pass
             return bool(called)
-        self.assertFalse(run(1))   # yesterday blocks
-        self.assertTrue(run(2))    # two days ago publishes
+        self.assertFalse(run(1))
+        self.assertFalse(run(2))   # 2 days ago still blocks
+        self.assertTrue(run(3))    # 3 days ago publishes
 
     def test_eb_same_day_is_clean_exit(self):
         st = {"eb_articles": [{"date": datetime.date.today().isoformat(), "n": 0, "title": "Today"}]}
