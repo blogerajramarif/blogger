@@ -1,4 +1,4 @@
-# Growth report - 2026-12-24 07:50 UTC
+# Growth report - 2026-12-24 19:27 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 27 | mode: APPLY
 
@@ -14,12 +14,12 @@ Average score: 81/100 | EN-UR pairs found: 9
 - 76/100 [en] Rote Memorisation, High Scores, and Empty Minds: The Illusion of Learn - title length: keep the title between 25 and 65 characters; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 76/100 [ur] ملبوری مسجد پر حملہ: ایک جان کا نقصان - substance (words): add depth (600+ words); internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 78/100 [en] 13 Years of Silence: A True-Story Urdu Novel on Marriage - substance (words): add depth (600+ words); cites sources (2+ outside sites): link to 2+ primary sources
-- 78/100 [en] Israel Launches Oct 7 Inquiry - substance (words): add depth (600+ words); internal links: link to related articles; language counterpart linked: link the English and Urdu versions
 - 78/100 [ur] سکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ - no H1 in body: remove H1 from the body; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 80/100 [ur] ایسا مقدر کون چاہے گا؟ تیرہ برس کی خاموشی کی سچی کہانی (اردو ناول) - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles
 - 82/100 [en] Australia's Healthcare Data Is Being Fed Into AI. The Human Safeguards - title length: keep the title between 25 and 65 characters; internal links: link to related articles
-- 82/100 [ur] اسرائیل کا 7 اکتوبر کی تحقیقات کا آغاز - internal links: link to related articles; FAQ block: add Q&A for AI answer engines; language counterpart linked: link the English and Urdu versions
+- 82/100 [en] Israel Launches Oct 7 Inquiry - substance (words): add depth (600+ words); internal links: link to related articles
 - 82/100 [en] Serbian explosives factory blast: 7 dead, 1,300 injured - substance (words): add depth (600+ words); internal links: link to related articles
+- 86/100 [ur] اسکولوں میں حاضری کے ڈھونگ اور بچیوں کے مستقبل کا گہرا بحران - internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 
 Most common gaps: internal links (26), FAQ block (20), cites sources (2+ outside sites) (7), title length (5), substance (words) (4)
 
@@ -27,14 +27,8 @@ Most common gaps: internal links (26), FAQ block (20), cites sources (2+ outside
 - trust page exists: https://pakdestroyededucation.blogspot.com/p/about-this-blog-and-editorial-policy.html
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: Fix Payer Order in 4 Steps to Stop Costly Claim Denials (schema kept: True)
-- updated: Beyond Eligibility Verification: Navigating Payer Order and Coordinati (schema kept: True)
-- updated: Israel Launches Oct 7 Inquiry (schema kept: True)
-- updated: اسرائیل کا 7 اکتوبر کی تحقیقات کا آغاز (schema kept: True)
-- updated: Why Identifying the Correct Primary Payer Remains a Persistent Challen (schema kept: True)
-- updated: Serbian explosives factory blast: 7 dead, 1,300 injured (schema kept: True)
-- queued for next run: سرائبی ہتھیار کار فیکٹری دھماکہ: 7 ہلاک، 1,300 زخمی
-- queued for next run: ملبوری مسجد پر حملہ: ایک جان کا نقصان
+- updated: سرائبی ہتھیار کار فیکٹری دھماکہ: 7 ہلاک، 1,300 زخمی (schema kept: True)
+- updated: ملبوری مسجد پر حملہ: ایک جان کا نقصان (schema kept: True)
 
 ## 3. Content distribution
 - telegram: not configured (secrets missing) - skipped
@@ -46,14 +40,14 @@ Most common gaps: internal links (26), FAQ block (20), cites sources (2+ outside
 
 ## 5. Traffic and rendered-page health
 - Blogger page views: {'ALL_TIME': 82, 'THIRTY_DAYS': 82, 'SEVEN_DAYS': 16}
-- robots.txt: HTTP 404
+- robots.txt: HTTP 200
 - sitemap.xml: HTTP 200, 27 <loc> entries
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_22.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/can-57-million-girls-survive-pakistans.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/fix-payer-order-in-4-steps-to-stop.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_22.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/can-57-million-girls-survive-pakistans.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/fix-payer-order-in-4-steps-to-stop.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
 - https://pakdestroyededucation.blogspot.com/2026/12/australias-healthcare-data-is-being-fed.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=4; og:description=NO; h1=1
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_43.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/can-57m-pakistani-schools-teach-ai.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_43.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/can-57m-pakistani-schools-teach-ai.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
 
 ## 6. Backlinks (legitimate outreach only)
 - no new English articles needing a kit
