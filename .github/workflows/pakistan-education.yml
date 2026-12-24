@@ -8,8 +8,6 @@ on:
       - 'rewrite_education_feature.py'
       - 'repair_education_visuals.py'
       - '.github/workflows/pakistan-education.yml'
-  schedule:
-    - cron: '11 4 2-31/3 * *'
   workflow_dispatch:
     inputs:
       dry_run:
