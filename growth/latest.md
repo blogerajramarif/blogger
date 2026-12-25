@@ -1,13 +1,13 @@
-# Growth report - 2026-12-25 07:51 UTC
+# Growth report - 2026-12-25 19:28 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 28 | mode: APPLY
 
 ## 1. SEO / GEO audit of live posts
-Average score: 80/100 | EN-UR pairs found: 9
+Average score: 81/100 | EN-UR pairs found: 9
 
 - 56/100 [en] Why Identifying the Correct Primary Payer Remains a Persistent Challen - title length: keep the title between 25 and 65 characters; no H1 in body: remove H1 from the body; cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles
 - 64/100 [en] Beyond Eligibility Verification: Navigating Payer Order and Coordinati - title length: keep the title between 25 and 65 characters; cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
-- 66/100 [en] Master Payer Order: 5 Steps to Cut Billing Errors - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines; schema markup: add JSON-LD schema
+- 74/100 [en] Master Payer Order: 5 Steps to Cut Billing Errors - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 74/100 [en] Fix Payer Order in 4 Steps to Stop Costly Claim Denials - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 74/100 [en] MSP Compliance: 4 Hidden Billing Traps - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 74/100 [en] Two Active Health Plans? 3 Rules That Decide Who Pays First - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
@@ -27,9 +27,7 @@ Most common gaps: internal links (27), FAQ block (21), cites sources (2+ outside
 - trust page exists: https://pakdestroyededucation.blogspot.com/p/about-this-blog-and-editorial-policy.html
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: Master Payer Order: 5 Steps to Cut Billing Errors (schema kept: True)
-- updated: Australia's Healthcare Data Is Being Fed Into AI. The Human Safeguards (schema kept: True)
-- updated: Why Identifying the Correct Primary Payer Remains a Persistent Challen (schema kept: True)
+- nothing to change (all posts already optimised)
 
 ## 3. Content distribution
 - telegram: not configured (secrets missing) - skipped
@@ -41,14 +39,14 @@ Most common gaps: internal links (27), FAQ block (21), cites sources (2+ outside
 
 ## 5. Traffic and rendered-page health
 - Blogger page views: {'ALL_TIME': 82, 'THIRTY_DAYS': 82, 'SEVEN_DAYS': 13}
-- robots.txt: HTTP 404
+- robots.txt: HTTP 200
 - sitemap.xml: HTTP 200, 28 <loc> entries
-- https://pakdestroyededucation.blogspot.com/2026/12/master-payer-order-5-steps-to-cut.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_22.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/can-57-million-girls-survive-pakistans.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/fix-payer-order-in-4-steps-to-stop.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/australias-healthcare-data-is-being-fed.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_43.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/master-payer-order-5-steps-to-cut.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_22.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/can-57-million-girls-survive-pakistans.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/fix-payer-order-in-4-steps-to-stop.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/australias-healthcare-data-is-being-fed.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=4; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_43.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
 
 ## 6. Backlinks (legitimate outreach only)
-- outreach kit for 1 new article(s)
+- no new English articles needing a kit
