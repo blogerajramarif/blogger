@@ -1,4 +1,4 @@
-# Growth report - 2026-12-27 07:38 UTC
+# Growth report - 2026-12-27 19:22 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 30 | mode: APPLY
 
@@ -39,14 +39,14 @@ Most common gaps: internal links (29), FAQ block (23), cites sources (2+ outside
 
 ## 5. Traffic and rendered-page health
 - Blogger page views: {'ALL_TIME': 82, 'THIRTY_DAYS': 79, 'SEVEN_DAYS': 4}
-- robots.txt: HTTP 404
+- robots.txt: HTTP 200
 - sitemap.xml: HTTP 200, 30 <loc> entries
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_25.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/blueprint-blindness-why-vocational.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/master-payer-order-5-steps-to-cut.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_22.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/can-57-million-girls-survive-pakistans.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/fix-payer-order-in-4-steps-to-stop.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_25.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blueprint-blindness-why-vocational.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/master-payer-order-5-steps-to-cut.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_22.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/can-57-million-girls-survive-pakistans.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/fix-payer-order-in-4-steps-to-stop.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
 
 ## 6. Backlinks (legitimate outreach only)
 - no new English articles needing a kit
