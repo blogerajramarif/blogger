@@ -1,4 +1,4 @@
-# Growth report - 2026-12-26 19:20 UTC
+# Growth report - 2026-12-27 07:38 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 30 | mode: APPLY
 
@@ -27,10 +27,7 @@ Most common gaps: internal links (29), FAQ block (23), cites sources (2+ outside
 - trust page exists: https://pakdestroyededucation.blogspot.com/p/about-this-blog-and-editorial-policy.html
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: Inside Classrooms: 5 School Years, 2 Years of Learning (schema kept: True)
-- updated: کاغذی ڈگریاں اور کھوکھلا نظام: اسکولوں میں بچے آخر سیکھ کیا رہے ہیں؟ (schema kept: True)
-- updated: Pakistan Education Crisis: 5 Ways Degrees Miss Skills (schema kept: True)
-- updated: Rote Memorisation, High Scores, and Empty Minds: The Illusion of Learn (schema kept: True)
+- nothing to change (all posts already optimised)
 
 ## 3. Content distribution
 - telegram: not configured (secrets missing) - skipped
@@ -41,12 +38,12 @@ Most common gaps: internal links (29), FAQ block (23), cites sources (2+ outside
 - Search Console: NOT CONFIGURED. Add secret GSC_SERVICE_ACCOUNT_JSON (or GSC_TOKEN_JSON) - see growth/SETUP.md.
 
 ## 5. Traffic and rendered-page health
-- Blogger page views: {'ALL_TIME': 82, 'THIRTY_DAYS': 79, 'SEVEN_DAYS': 10}
-- robots.txt: HTTP 200
+- Blogger page views: {'ALL_TIME': 82, 'THIRTY_DAYS': 79, 'SEVEN_DAYS': 4}
+- robots.txt: HTTP 404
 - sitemap.xml: HTTP 200, 30 <loc> entries
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_25.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
-- https://pakdestroyededucation.blogspot.com/2026/12/blueprint-blindness-why-vocational.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
-- https://pakdestroyededucation.blogspot.com/2026/12/master-payer-order-5-steps-to-cut.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_25.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/blueprint-blindness-why-vocational.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/master-payer-order-5-steps-to-cut.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
 - https://pakdestroyededucation.blogspot.com/2026/12/blog-post_22.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
 - https://pakdestroyededucation.blogspot.com/2026/12/can-57-million-girls-survive-pakistans.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
 - https://pakdestroyededucation.blogspot.com/2026/12/fix-payer-order-in-4-steps-to-stop.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
