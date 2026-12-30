@@ -1,4 +1,4 @@
-# Growth report - 2026-12-29 19:34 UTC
+# Growth report - 2026-12-30 07:52 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 33 | mode: APPLY
 
@@ -27,9 +27,7 @@ Most common gaps: internal links (32), FAQ block (26), cites sources (2+ outside
 - trust page exists: https://pakdestroyededucation.blogspot.com/p/about-this-blog-and-editorial-policy.html
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: کاغذی ڈگریاں اور کھوکھلا نظام: اسکولوں میں بچے آخر سیکھ کیا رہے ہیں؟ (schema kept: True)
-- updated: Pakistan Education Crisis: 5 Ways Degrees Miss Skills (schema kept: True)
-- updated: Rote Memorisation, High Scores, and Empty Minds: The Illusion of Learn (schema kept: True)
+- nothing to change (all posts already optimised)
 
 ## 3. Content distribution
 - telegram: not configured (secrets missing) - skipped
