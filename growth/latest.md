@@ -1,4 +1,4 @@
-# Growth report - 2026-12-31 07:54 UTC
+# Growth report - 2026-12-31 19:28 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 34 | mode: APPLY
 
@@ -7,7 +7,7 @@ Average score: 81/100 | EN-UR pairs found: 11
 
 - 56/100 [en] Why Identifying the Correct Primary Payer Remains a Persistent Challen - title length: keep the title between 25 and 65 characters; no H1 in body: remove H1 from the body; cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles
 - 64/100 [en] Beyond Eligibility Verification: Navigating Payer Order and Coordinati - title length: keep the title between 25 and 65 characters; cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
-- 66/100 [en] 7 Payer Order Rules Every Medical Practice Must Know - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines; schema markup: add JSON-LD schema
+- 74/100 [en] 7 Payer Order Rules Every Medical Practice Must Know - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 74/100 [en] Dual Insurance Plans: 6 Rules for Faster Payer Orders - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 74/100 [en] Master Payer Order: 5 Steps to Cut Billing Errors - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
 - 74/100 [en] Fix Payer Order in 4 Steps to Stop Costly Claim Denials - cites sources (2+ outside sites): link to 2+ primary sources; internal links: link to related articles; FAQ block: add Q&A for AI answer engines
@@ -27,12 +27,7 @@ Most common gaps: internal links (33), FAQ block (27), cites sources (2+ outside
 - trust page exists: https://pakdestroyededucation.blogspot.com/p/about-this-blog-and-editorial-policy.html
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: 7 Payer Order Rules Every Medical Practice Must Know (schema kept: True)
-- updated: Dual Insurance Plans: 6 Rules for Faster Payer Orders (schema kept: True)
-- updated: Master Payer Order: 5 Steps to Cut Billing Errors (schema kept: True)
-- updated: Australia's Healthcare Data Is Being Fed Into AI. The Human Safeguards (schema kept: True)
-- updated: Beyond Eligibility Verification: Navigating Payer Order and Coordinati (schema kept: True)
-- updated: Why Identifying the Correct Primary Payer Remains a Persistent Challen (schema kept: True)
+- nothing to change (all posts already optimised)
 
 ## 3. Content distribution
 - telegram: not configured (secrets missing) - skipped
@@ -54,4 +49,4 @@ Most common gaps: internal links (33), FAQ block (27), cites sources (2+ outside
 - https://pakdestroyededucation.blogspot.com/2026/12/blueprint-blindness-why-vocational.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
 
 ## 6. Backlinks (legitimate outreach only)
-- outreach kit for 1 new article(s)
+- no new English articles needing a kit
