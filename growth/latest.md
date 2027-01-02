@@ -1,4 +1,4 @@
-# Growth report - 2027-01-01 19:28 UTC
+# Growth report - 2027-01-02 07:38 UTC
 
 Blog: Pakistani Destroyed Public Watch | live posts: 36 | mode: APPLY
 
@@ -27,12 +27,7 @@ Most common gaps: internal links (35), FAQ block (29), cites sources (2+ outside
 - trust page exists: https://pakdestroyededucation.blogspot.com/p/about-this-blog-and-editorial-policy.html
 
 ## 2. Fixes (alt text, schema, EN-UR links, internal links)
-- updated: Can 57M Pakistani Schools Teach AI Without Basics? (schema kept: True)
-- updated: Inside Classrooms: 5 School Years, 2 Years of Learning (schema kept: True)
-- updated: Pakistan Education Crisis: 5 Ways Degrees Miss Skills (schema kept: True)
-- updated: اسکول جا رہے ہیں، سیکھ کیا رہے ہیں؟ بنیادی خواندگی اور حساب کا بحران (schema kept: True)
-- updated: Schooling Without Learning: Unpacking Foundational Literacy and Numera (schema kept: True)
-- updated: Rote Memorisation, High Scores, and Empty Minds: The Illusion of Learn (schema kept: True)
+- nothing to change (all posts already optimised)
 
 ## 3. Content distribution
 - telegram: not configured (secrets missing) - skipped
@@ -44,14 +39,14 @@ Most common gaps: internal links (35), FAQ block (29), cites sources (2+ outside
 
 ## 5. Traffic and rendered-page health
 - Blogger page views: {'ALL_TIME': 85, 'THIRTY_DAYS': 82, 'SEVEN_DAYS': 3}
-- robots.txt: HTTP 404
+- robots.txt: HTTP 200
 - sitemap.xml: HTTP 200, 36 <loc> entries
-- https://pakdestroyededucation.blogspot.com/2026/12/pakistans-class-2-learning-deficits-4.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_31.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/7-payer-order-rules-every-medical.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
-- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_28.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/pakistans-class-2-learning-deficits-4.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_31.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/7-payer-order-rules-every-medical.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
+- https://pakdestroyededucation.blogspot.com/2026/12/blog-post_28.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
 - https://pakdestroyededucation.blogspot.com/2026/12/pakistans-90-scorers-top-marks-zero.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
-- https://pakdestroyededucation.blogspot.com/2026/12/dual-insurance-plans-6-rules-for-faster.html -> HTTP 429; canonical=NO; meta description=NO; JSON-LD blocks=0; og:description=NO; h1=0
+- https://pakdestroyededucation.blogspot.com/2026/12/dual-insurance-plans-6-rules-for-faster.html -> HTTP 200; canonical=yes; meta description=NO; JSON-LD blocks=3; og:description=NO; h1=1
 
 ## 6. Backlinks (legitimate outreach only)
 - no new English articles needing a kit
